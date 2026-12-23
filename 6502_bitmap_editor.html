@@ -37,6 +37,16 @@
   .kbtn.on, .pbtn.on { background:#3a2a40; color:#fff; outline:2px solid var(--acc); }
   .pbtn { display:inline-flex; flex-direction:column; align-items:center; gap:2px; margin:2px; padding:3px 5px; font-size:11px; }
   .pbtn canvas { background:#111; border-radius:3px; image-rendering:pixelated; }
+  /* the Level tab's controls above the level: always the same height, whatever the Place mode */
+  #ctl { height:128px; overflow:hidden; margin-bottom:6px; }
+  #ctl > div { height:100%; }
+  .srow { display:flex; align-items:center; gap:4px; margin:3px 0; min-width:0; }
+  .srow > b { flex:none; width:90px; }
+  .srow .strip { display:flex; align-items:center; gap:4px; overflow:hidden; flex:1; min-width:0; scroll-behavior:smooth; }
+  .srow .strip > * { flex:none; }
+  .srow .sarr { flex:none; padding:2px 7px; }
+  #oRows.off .strip { opacity:0.45; }
+  #lhelp { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .ocard { display:flex; gap:10px; align-items:center; margin-bottom:8px; }
   .ocard canvas { background:#111; border-radius:6px; image-rendering:pixelated; flex:none; }
   .ohead { font-size:15px; font-weight:700; color:#fff; }
@@ -140,6 +150,15 @@
 </section>
 
 <!-- ======================= LEVEL ======================= -->
+<div id="newDlg" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:50; align-items:center; justify-content:center">
+  <div class="box" style="width:420px">
+    <h3>New project</h3>
+    <p class="note">This replaces the project open now. Save it first (Save project) if you want to keep it.</p>
+    <div class="row"><button id="newEmpty">Empty game</button><span class="note">one blank level with ground, the player, an empty and a brick tile</span></div>
+    <div class="row"><button id="newDemo">Copy of the demo</button><span class="note">the DEMO game: pictures, tiles, levels, sounds, songs</span></div>
+    <div class="row"><button id="newCancel">Cancel</button></div>
+  </div>
+</div>
 <section id="tab-level">
   <div id="levelcol" style="flex:1 1 0;min-width:400px">
     <div class="row">
@@ -158,30 +177,40 @@
       <button data-lmode="tile" class="on">Tiles</button>
       <button data-lmode="obj">Objects</button>
       <button data-lmode="player">Player start</button>
+      <button data-lmode="screen" title="drag the yellow box: the level's first screen">Start screen</button>
       <button data-lmode="goal" title="drag a box: reaching it wins the level">Goal</button>
-      <span style="width:12px"></span>
-      <span id="ltools" style="display:contents"><b>Tool:</b>
-      <button data-ltool="paint" class="on">Paint</button>
-      <button data-ltool="rect">Box</button>
-      <button data-ltool="pick">Pick</button>
-      <button data-ltool="select" title="drag a box round part of the level">Select</button>
-      <button id="lcopy" title="Ctrl+C">Copy</button>
-      <button data-ltool="paste" title="Ctrl+V: then click where its top-left corner goes">Paste</button>
-      <button id="lrub" title="Delete: tile 0 in the selected part">Rub out</button></span>
       <span style="width:12px"></span>
       <label>Zoom <select id="lzoom"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
       <label><input type="checkbox" id="lgrid" checked> Grid</label>
       <label><input type="checkbox" id="lscreen" checked> Start screen</label>
     </div>
-    <div class="row" id="tileAttrRow">
-      <label>Colour shift <input type="number" id="lshift" min="0" max="15" value="0"></label>
-      <label><input type="checkbox" id="lfx"> Flip left-right</label>
-      <label><input type="checkbox" id="lfy"> Flip upside down</label>
-      <span class="note" id="linfo"></span>
-    </div>
-    <div id="objBar" style="display:none">
-      <div class="row"><b style="width:118px">1. What it does</b><span id="kindBtns"></span></div>
-      <div class="row"><b style="width:118px">2. Its picture</b><span id="picBtns"></span></div>
+    <div id="ctl">
+      <div id="ctlTile">
+        <div class="srow"><b>Tool</b><button class="sarr">&lsaquo;</button><div class="strip">
+          <button data-ltool="paint" class="on">Paint</button>
+          <button data-ltool="rect">Box</button>
+          <button data-ltool="pick">Pick</button>
+          <button data-ltool="select" title="drag a box round part of the level">Select</button>
+          <button id="lcopy" title="Ctrl+C">Copy</button>
+          <button data-ltool="paste" title="Ctrl+V: then click where its top-left corner goes">Paste</button>
+          <button id="lrub" title="Delete: tile 0 in the selected part">Rub out</button></div><button class="sarr">&rsaquo;</button></div>
+        <div class="srow" id="tileAttrRow"><b>Tile</b><button class="sarr">&lsaquo;</button><div class="strip">
+          <label>Colour shift <input type="number" id="lshift" min="0" max="15" value="0"></label>
+          <label><input type="checkbox" id="lfx"> Flip left-right</label>
+          <label><input type="checkbox" id="lfy"> Flip upside down</label>
+          <span class="note" id="linfo"></span></div><button class="sarr">&rsaquo;</button></div>
+      </div>
+      <div id="objBar" style="display:none">
+        <div class="srow"><b></b><button id="oAdd">+ Add object</button></div>
+        <div id="oRows" class="off">
+          <div class="srow"><b>Item</b><button class="sarr">&lsaquo;</button><div class="strip" id="picBtns"></div><button class="sarr">&rsaquo;</button></div>
+          <div class="srow"><b>Behaviour</b><button class="sarr">&lsaquo;</button><div class="strip" id="kindBtns"></div><button class="sarr">&rsaquo;</button></div>
+        </div>
+      </div>
+      <div id="ctlPlayer" style="display:none"><div class="srow"><b></b><span class="note">Click where he starts, or drag him.</span></div></div>
+      <div id="ctlScreen" style="display:none"><div class="srow"><b></b><button id="lCamReset" title="the first screen centred on the player again">Centre on the player</button>
+        <span class="note">Drag the yellow box: the level's first screen.</span></div></div>
+      <div id="ctlGoal" style="display:none"><div class="srow"><b></b><span class="note">Drag a box: reaching it wins the level.</span></div></div>
     </div>
     <div id="levelwrap">
       <canvas id="lvcanvas" width="960" height="560"></canvas>
@@ -234,14 +263,18 @@
           <div class="row"><label>Hits to beat <input type="number" id="oHits" min="1" max="9" value="1"></label></div></div></div>
         <div class="ogrp" data-g="shoots"><button class="oghead"><span class="oarr"></span><b>Shoots</b><span class="osum"></span></button><div class="ogbody">
           <div class="row"><label>Every <input type="number" id="oRate" min="0" max="255" value="0"></label> frames (0: never)</div>
-          <div class="row"><label>when within <input type="number" id="oSRange" min="8" max="255" step="8" value="96"></label> pixels <span class="note">(the shot: Settings tab)</span></div></div></div>
+          <div class="row"><label>when within <input type="number" id="oSRange" min="8" max="255" step="8" value="96"></label> pixels</div>
+          <div class="row"><label>Shot <select id="oESeq"></select></label></div>
+          <div class="row"><label>Speed <input type="number" id="oESpd" min="0" max="8" value="0"></label> pixels a frame <span class="note">(0: the game's)</span></div></div></div>
         <div class="ogrp" data-g="door"><button class="oghead"><span class="oarr"></span><b>Opens</b><span class="osum"></span></button><div class="ogbody">
           <div class="row"><label>Opens <select id="oOpens"><option value="0">with a key</option><option value="1">when he is near</option><option value="2">by a switch</option></select></label></div>
           <div class="row"><label>Slides <select id="oSlide"><option value="0">no: disappears</option><option value="1">up</option><option value="2">down</option><option value="3">left</option><option value="4">right</option></select></label></div>
           <div class="row" id="rNear"><label>Near: within <input type="number" id="oNear" min="8" max="255" step="8" value="32"></label>
-            <label><input type="checkbox" id="oCloses" checked> Closes again</label></div></div></div>
+            <label><input type="checkbox" id="oCloses" checked> Closes again</label></div>
+          <div class="row" id="rOpen0"><label><input type="checkbox" id="oOpen0"> Starts open (its switch shuts it)</label></div></div></div>
         <div class="ogrp" data-g="sw"><button class="oghead"><span class="oarr"></span><b>Switch</b><span class="osum"></span></button><div class="ogbody">
-          <div class="row"><label>Switch number <input type="number" id="oSw" min="1" max="9" value="1"></label> <span class="note">a switch opens the doors with its number</span></div></div></div>
+          <div class="row"><label>Switch number <input type="number" id="oSw" min="1" max="9" value="1"></label> <span class="note">flipping it opens the doors with its number (or shuts those that start open)</span></div>
+          <div class="row" id="rToggle"><label><input type="checkbox" id="oToggle"> Flips back and forth (each touch; he must step off first)</label></div></div></div>
         <div class="ogrp" data-g="heal"><button class="oghead"><span class="oarr"></span><b>Health</b><span class="osum"></span></button><div class="ogbody">
           <div class="row"><label>Gives back <input type="number" id="oHeal" min="1" max="9" value="1"></label> <span class="note">(the most: Settings tab)</span></div></div></div>
       </div>
@@ -254,14 +287,15 @@
 <!-- ======================= SETTINGS ======================= -->
 <section id="tab-settings">
   <div class="box">
-    <h3>Level</h3>
+    <h3>Level size: <select id="cSlot"></select></h3>
+    <p class="note">For this level only (the same choice as the Level tab's list).</p>
     <table class="set">
       <tr><td><label><input type="checkbox" id="cScroll"> Scrolling</label></td><td class="note">Off: one screen, 40 x 30 tiles. On: a bigger level that scrolls to follow the player.</td></tr>
       <tr><td>Width (tiles)</td><td><select id="cW"></select> <span class="note">widths the card can step through</span></td></tr>
       <tr><td>Height (tiles)</td><td><input type="number" id="cH" min="30" max="921"> <span class="note" id="cMax"></span></td></tr>
       <tr><td></td><td><button id="cApply">Change size</button></td></tr>
     </table>
-    <h3 style="margin-top:12px">Scrolling box</h3>
+    <h3 style="margin-top:12px">Scrolling box (whole game)</h3>
     <p class="note">The screen moves only when the player leaves this box (screen pixels, the screen is 320 x 240).</p>
     <table class="set">
       <tr><td>Left / right</td><td><input type="number" id="dzx0" min="0" max="319"> <input type="number" id="dzx1" min="1" max="320"></td></tr>
@@ -269,7 +303,7 @@
     </table>
   </div>
   <div class="box">
-    <h3>Player (moves with the joystick)</h3>
+    <h3>Player (whole game; moves with the joystick)</h3>
     <table class="set">
       <tr><td>Lives</td><td><input type="number" id="pLives" min="1" max="9"> <span class="note">a life is lost falling out of the bottom of the level</span></td></tr>
       <tr><td colspan="2"><label><input type="checkbox" id="pLifeWin"> A life for finishing a level</label></td></tr>
@@ -311,7 +345,7 @@
     <p class="note">The body box is the part of the pictures that bumps into solid tiles, from the pictures' top-left corner. Let go of jump early for a lower jump. The start position is set on the Level tab.</p>
   </div>
   <div class="box">
-    <h3>Keyboard keys</h3>
+    <h3>Keyboard keys (whole game)</h3>
     <p class="note" style="max-width:300px">The keys of the SPARX's keyboard this game reacts to (the pad always works too: D-pad, B A Y X jump, Start, Select). Click a key, then press the one you want; Delete for none. Letters work in either case.</p>
     <table class="set" id="keytab"></table>
   </div>
@@ -381,7 +415,7 @@
     <h3 style="margin-top:10px">Where they play</h3>
     <table class="set">
       <tr><td>Title screen</td><td><select id="uTitle"></select></td></tr>
-      <tr><td>The level being edited</td><td><select id="uLevel"></select> <span class="note">(each level has its own: Level tab)</span></td></tr>
+      <tbody id="uLevels"></tbody>
       <tr><td>Well done</td><td><select id="uWin"></select></td></tr>
       <tr><td>Game over</td><td><select id="uOver"></select></td></tr>
     </table>
@@ -471,7 +505,24 @@ const MAX_OBJ = 48;
 //                    the chosen object's settings in folding groups (only its kind's), a list of the level's objects
 //   2.8.1 2026-12-09 walkers, flyers and platforms move while any of where they can go is on screen (not only
 //                    while they are); format 19: that box, 8 bytes each after the objects' extra bytes
-const VERSION = '2.8.1';
+//   2.9   2026-12-14 an enemy's own shot and speed; switches that flip back and forth; doors that start open (their
+//                    switch shuts them); Place: Start screen (drag each level's first screen); Player start: ghost, drag;
+//                    format 20: 4 bytes per object (its shot), the record 39 bytes (+ its first screen)
+//   2.9.1 2026-12-14 one selection frame round what the Place mode works on; the start screen carries him along,
+//                    dragging him keeps him inside its cyan box
+//   2.9.2 2026-12-14 simpler start screen: drag it anywhere (he comes along), drag him anywhere on it; the game shows
+//                    that screen and scrolls once he walks out of where he stands (the scrolling box starts widened)
+//   2.9.3 2026-12-14 objects: + Add object shows the Item and Behaviour rows (Behaviour never changes the Item) and the
+//                    ghost; clicking an object edits it (the rows hide); placing keeps adding; Esc or Done adding stops
+//   2.9.4 2026-12-14 choosing an object from the list ends adding too
+//   2.9.5 2026-12-14 a jump still works for 6 frames after walking off an edge (PLAY 2.9.5 the same)
+//   2.9.6 2026-12-14 the Level tab's controls in a box of one height in every Place mode (the level stays put); rows that do
+//                    not fit scroll with < >; the Item and Behaviour rows greyed when not adding (a click starts adding)
+//   2.9.7 2026-12-14 New asks: an empty game (one level with ground, the player, two tiles) or a copy of the demo
+//   2.9.8 2026-12-14 Music tab, Where they play: every level's song in its own row
+//   2.9.9 2026-12-14 Settings: Level size names (and chooses) the level it is for; the other boxes say (whole game)
+//   2.9.10 2026-12-14 New and Open project: the Play tab starts on the new game (it kept running the old one)
+const VERSION = '2.9.10';
 // The keyboard keys a game reacts to: the codes the SPARX's keyboard sends (letters in lower case: either case counts)
 const KEY_ACTIONS = [['left', 'Left'], ['right', 'Right'], ['up', 'Up (climb)'], ['down', 'Down (climb)'], ['jump', 'Jump'],
   ['jump2', 'Jump (another key)'], ['start', 'Start / pause'], ['quit', 'Back to BASIC'], ['fire', 'Fire (sword or gun)']];
@@ -567,6 +618,7 @@ function sampleProject() {
     { name: 'mud 1', w: 16, h: 16, px: pic(16, 16, ['................', '................', '................', '................', '................', '................', '................', '................', '................', '................', '................', '................', '................', '................', '......2222......', '....22222222....']) },
     { name: 'mud 2', w: 16, h: 16, px: pic(16, 16, ['................', '................', '................', '................', '................', '................', '................', '................', '................', '................', '......2222......', '....22222222....', '...2222222222...', '..222222222222..', '..222222222222..', '.22222222222222.']) },
     { name: 'mud 3', w: 16, h: 16, px: pic(16, 16, ['................', '................', '................', '................', '................', '................', '.....222222.....', '...2222222222...', '..22f2222222f2..', '..2fff22222fff2.', '.222f2222222f22.', '.22222222222222.', '.22222333322222.', '.22222222222222.', '2222222222222222', '2222222222222222']) },
+    { name: 'feather', w: 8, h: 4, px: pic(8, 4, ['......ff', '..ffff7.', 'ff777...', '7.......']) },
   ];
   { const sw = images[12].px, set = (x, y, c) => { sw[y * 16 + x] = c; };   // the sword picture: his arm out, the blade forward
     for (let y = 8; y < 11; y++) { set(10, y, 0); set(11, y, 0); }
@@ -609,17 +661,23 @@ function sampleProject() {
   for (let x = 26; x < 32; x++) L2.put(x, G2 - 4, 6);
   for (let y = G2 - 8; y < G2; y++) L2.put(50, y, 5);
   for (let x = 51; x < 59; x++) L2.put(x, G2 - 8, 1, 4);
+  for (let x = 67; x < 74; x++) L2.put(x, G2 - 7, 1, 4);   // the cage's roof: its doors start open, its switch shuts them
   const moreLevels = [{ name: 'The lava path', level: { w: 80, h: 30, scroll: true, tiles: L2.t, attrs: L2.a }, start: { x: 16, y: 194 }, song: 0,
     goal: { x: 600, y: 184, w: 24, h: 32 },
     objects: [{ x: 96, y: 176, seq: 3, fx: false, shift: 0, kind: 1, points: 100 }, { x: 112, y: 176, seq: 3, fx: false, shift: 0, kind: 1, points: 100 },
               { x: 224, y: 176, seq: 3, fx: false, shift: 2, kind: 1, points: 300 }, { x: 360, y: 200, seq: 3, fx: false, shift: 0, kind: 1, points: 100 },
               { x: 432, y: 136, seq: 4, fx: false, shift: 0, kind: 3, points: 200 },
               { x: 512, y: 168, seq: 6, fx: false, shift: 0, kind: 4, points: 0 },
-              { x: 560, y: 208, seq: 5, fx: false, shift: 0, kind: 2, points: 0 },
+              { x: 488, y: 208, seq: 5, fx: false, shift: 0, kind: 2, points: 0 },
               { x: 280, y: 206, seq: 7, fx: false, shift: 0, kind: 6, points: 200, speed: 0.75, range: 64, stomp: true, hits: 2, rate: 120, srange: 160 },
-              { x: 150, y: 176, seq: 8, fx: false, shift: 0, kind: 7, points: 300, speed: 1, range: 48, stomp: true },
+              { x: 150, y: 176, seq: 8, fx: false, shift: 0, kind: 7, points: 300, speed: 1, range: 48, stomp: true, rate: 150, srange: 120, eseq: 19, espeed: 3 },
               { x: 596, y: 200, seq: 3, fx: false, shift: 5, kind: 1, points: 1000 },
-              { x: 152, y: 216, seq: 13, fx: false, shift: 0, kind: 10, points: 0, speed: 0.75, range: 32, axis: 0, wait: 30 }] }];
+              { x: 152, y: 216, seq: 13, fx: false, shift: 0, kind: 10, points: 0, speed: 0.75, range: 32, axis: 0, wait: 30 },
+              // the cage: walking in, he steps on the switch and both doors drop shut; off it and on again: they open
+              { x: 536, y: 168, seq: 6, fx: false, shift: 3, kind: 4, points: 0, opens: 2, slide: 1, sw: 1, open0: true },
+              { x: 584, y: 168, seq: 6, fx: false, shift: 3, kind: 4, points: 0, opens: 2, slide: 1, sw: 1, open0: true },
+              { x: 560, y: 208, seq: 12, fx: false, shift: 0, kind: 9, points: 50, sw: 1, toggle: true },
+              { x: 566, y: 184, seq: 3, fx: false, shift: 2, kind: 1, points: 300 }] }];
   // level 3, top-down: a castle of three rooms; the door to the middle one needs the key from the first;
   // a beetle patrols the middle room, a chaser guards the way, lava, the goal in the last room
   const L3 = grid(64, 32);
@@ -668,6 +726,7 @@ function sampleProject() {
       { name: 'heart', frames: [20], speed: 10, loop: true },
       { name: 'extra life', frames: [21], speed: 10, loop: true },
       { name: 'mud', frames: [22, 23, 24], speed: 6, loop: false },
+      { name: 'feather', frames: [25], speed: 10, loop: true },
     ],
     level: { w: W, h: H, scroll: true, tiles: t, attrs: a },
     deadzone: { x0: 120, x1: 200, y0: 60, y1: 180 },
@@ -697,21 +756,34 @@ function sampleProject() {
   };
 }
 
+// An empty game to start from scratch: one level (80 by 30 tiles, scrolling) with ground along its bottom, the
+// player's three pictures (standing, walking, jumping) so it plays at once, an empty tile and a brick tile; no objects,
+// no sounds, no songs, no title screen
+function emptyProject() {
+  const q = sampleProject(), W = 80, H = 30, t = new Array(W * H).fill(0), a = new Array(W * H).fill(0);
+  for (let x = 0; x < W; x++) for (let y = 27; y < H; y++) t[y * W + x] = 1;
+  Object.assign(q, { name: 'GAME', tiles: q.tiles.slice(0, 2), images: q.images.slice(0, 3), seqs: q.seqs.slice(0, 3),
+    level: { w: W, h: H, scroll: true, tiles: t, attrs: a }, objects: [], goal: null, effects: [], events: {}, songs: [],
+    music: { level: -1, win: -1, over: -1, title: -1 }, titleInit: undefined, moreLevels: [], titleTextInit: [] });
+  Object.assign(q.player, { x: 16, y: 194, attack: 0, atkSeq: -1, shotSeq: -1, eshotSeq: -1 });
+  return q;
+}
+
 // ===================================================================
 // Undo, saving in the browser
 // ===================================================================
 // Levels: P.levels[0] is the title screen, 1.. the levels. The one being edited (P.cur) is also
 // P.level, P.objects, P.goal, P.player.x/y and P.music.level, which the rest of the editor uses.
 function titleSlot() { return { name: 'Title screen', level: { w: 40, h: 30, scroll: false, tiles: new Array(1200).fill(0), attrs: new Array(1200).fill(0) },
-  objects: [], goal: null, start: { x: 152, y: 100 }, song: -1 }; }
+  objects: [], goal: null, start: { x: 152, y: 100 }, cam: null, song: -1 }; }
 function emptySlot(n) { const t = new Array(1200).fill(0); return { name: 'Level ' + n, level: { w: 40, h: 30, scroll: false, tiles: t, attrs: new Array(1200).fill(0) },
-  objects: [], goal: null, start: { x: 16, y: 100 }, song: P.music.level }; }
+  objects: [], goal: null, start: { x: 16, y: 100 }, cam: null, song: P.music.level }; }
 function syncSlot(q = P) { const sl = q.levels[q.cur]; sl.level = q.level; sl.objects = q.objects; sl.goal = q.goal;
-  sl.start = { x: q.player.x, y: q.player.y }; sl.song = q.music.level; }
+  sl.start = { x: q.player.x, y: q.player.y }; sl.cam = q.scam || null; sl.song = q.music.level; }
 function relink(q) { const sl = q.levels[q.cur]; q.level = sl.level; q.objects = sl.objects; q.goal = sl.goal;
-  q.player.x = sl.start.x; q.player.y = sl.start.y; q.music.level = sl.song; return q; }
+  q.player.x = sl.start.x; q.player.y = sl.start.y; q.scam = sl.cam || null; q.music.level = sl.song; return q; }
 function useSlot(i) { syncSlot(); P.cur = i; relink(P); }
-function serial() { syncSlot(); const q = Object.assign({}, P); delete q.level; delete q.objects; delete q.goal; return JSON.stringify(q); }
+function serial() { syncSlot(); const q = Object.assign({}, P); delete q.level; delete q.objects; delete q.goal; delete q.scam; return JSON.stringify(q); }
 function unserial(t) { return relink(JSON.parse(t)); }
 let saveTimer = 0;
 function snapshot() {                  // call before a change
@@ -1014,7 +1086,7 @@ function seqOps() {
   $('sDel').onclick = () => { if (!P.seqs.length) return; snapshot(); const n = curSeq; P.seqs.splice(n, 1);
     const fix = v => v === n ? -1 : v > n ? v - 1 : v;
     const p = P.player; p.idle = fix(p.idle); p.walkSeq = fix(p.walkSeq); p.jumpSeq = fix(p.jumpSeq); p.fallSeq = fix(p.fallSeq); p.climbSeq = fix(p.climbSeq); for (const [, k] of [...TD_ANIMS, ...ATK_ANIMS]) p[k] = fix(p[k]);
-    syncSlot(); for (const sl of P.levels) { sl.objects = sl.objects.filter(o => o.seq !== n); sl.objects.forEach(o => o.seq = fix(o.seq)); } relink(P);
+    syncSlot(); for (const sl of P.levels) { sl.objects = sl.objects.filter(o => o.seq !== n); sl.objects.forEach(o => { o.seq = fix(o.seq); if (o.eseq >= 0) o.eseq = fix(o.eseq); }); } relink(P);
     curSeq = Math.max(0, n - 1); changed('all'); };
   $('sName').onchange = () => { snapshot(); P.seqs[curSeq].name = $('sName').value; changed('seq'); };
   $('sFrames').onchange = () => { snapshot(); P.seqs[curSeq].frames = $('sFrames').value.split(/[ ,]+/).filter(x => x !== '').map(Number).filter(n => n >= 0 && n < P.images.length).slice(0, 64); changed('seq'); };
@@ -1067,20 +1139,19 @@ function drawLevel() {
   }
   P.objects.forEach((o, i) => { const f = seqFirst(o.seq); const b = f >= 0 && imgBitmap(f, o.shift, o.fx);
     if (b) g.drawImage(b, sx(o.x), sy(o.y), b.width * z, b.height * z); else { g.strokeStyle = '#f0f'; g.strokeRect(sx(o.x), sy(o.y), 8 * z, 8 * z); }
-    if (lmode === 'obj') { const q = objBox(o); g.strokeStyle = i === selObj ? '#fff' : ['#666', '#ff0', '#f44', '#0ff', '#f80', '#f0f', '#f44', '#f44', '#f44', '#8f8', '#a8f', '#4f4', '#4f4', '#f44'][o.kind] || '#666';
+    if (lmode === 'obj') { const q = objBox(o); g.globalAlpha = selObj >= 0 && i !== selObj ? 0.45 : 1; g.strokeStyle = i === selObj ? '#fff' : ['#666', '#ff0', '#f44', '#0ff', '#f80', '#f0f', '#f44', '#f44', '#f44', '#8f8', '#a8f', '#4f4', '#4f4', '#f44'][o.kind] || '#666';
       const a = drawnArea(o.seq), ax = q.x + (o.fx ? q.w - a.x - a.w : a.x);   // (solid: the drawn area, what touches)
       g.strokeRect(sx(ax) + 0.5, sy(q.y + a.y) + 0.5, a.w * z, a.h * z);
       if (a.w !== q.w || a.h !== q.h) { const c = g.strokeStyle; g.strokeStyle = '#555'; g.setLineDash([1, 2]); g.strokeRect(sx(q.x) + 0.5, sy(q.y) + 0.5, q.w * z, q.h * z); g.setLineDash([]); g.strokeStyle = c; }
       if (o.kind === K_CHASE || o.kind === K_POP) { g.setLineDash([2, 3]); g.strokeRect(sx(q.x - o.range) + 0.5, sy(q.y - o.range) + 0.5, (q.w + 2 * o.range) * z, (q.h + 2 * o.range) * z); g.setLineDash([]); }
       if (o.kind === K_FLY || (o.kind === K_PLAT && !o.axis)) { g.setLineDash([4, 3]); g.strokeRect(sx(q.x) + 0.5, sy(q.y) + 0.5, (q.w + o.range) * z, q.h * z); g.setLineDash([]); }
       if (o.kind === K_PLAT && o.axis) { g.setLineDash([4, 3]); g.strokeRect(sx(q.x) + 0.5, sy(q.y) + 0.5, q.w * z, (q.h + o.range) * z); g.setLineDash([]); }
-      if (moves(o)) { g.fillStyle = g.strokeStyle; g.font = '11px sans-serif'; g.fillText(o.fx ? '<' : '>', sx(q.x) + 2, sy(q.y) - 3); } } });
+      if (moves(o)) { g.fillStyle = g.strokeStyle; g.font = '11px sans-serif'; g.fillText(o.fx ? '<' : '>', sx(q.x) + 2, sy(q.y) - 3); } g.globalAlpha = 1; } });
   const p = P.player, f = seqFirst(p.idle), b = P.cur && f >= 0 && imgBitmap(f, p.shift);   // (no player on the title)
   if (b) { g.drawImage(b, sx(p.x), sy(p.y), b.width * z, b.height * z);
     g.strokeStyle = '#0f0'; g.lineWidth = 1; g.strokeRect(sx(p.x + p.hx) + 0.5, sy(p.y + p.hy) + 0.5, p.hw * z, p.hh * z); }
   if (!P.cur) titleText(g, z, -lview.x * z, -lview.y * z);
-  if ($('lscreen').checked) { const cam = startCamera(); g.strokeStyle = '#ff0'; g.setLineDash([6, 4]); g.strokeRect(sx(cam.x) + 0.5, sy(cam.y) + 0.5, 320 * z, 240 * z);
-    const d = P.deadzone; g.strokeStyle = 'rgba(0,255,255,0.6)'; g.strokeRect(sx(cam.x + d.x0) + 0.5, sy(cam.y + d.y0) + 0.5, (d.x1 - d.x0) * z, (d.y1 - d.y0) * z); g.setLineDash([]); }
+  if (($('lscreen').checked || lmode === 'screen' || lmode === 'player') && P.cur) { const cam = startCamera(); g.strokeStyle = '#ff0'; g.setLineDash([6, 4]); g.strokeRect(sx(cam.x) + 0.5, sy(cam.y) + 0.5, 320 * z, 240 * z); g.setLineDash([]); }
   if (P.goal) { const q = P.goal; g.strokeStyle = '#f0f'; g.lineWidth = 2; g.strokeRect(sx(q.x) + 1, sy(q.y) + 1, q.w * z - 2, q.h * z - 2);
     g.lineWidth = 1; g.fillStyle = '#f0f'; g.font = '12px sans-serif'; g.fillText('GOAL', sx(q.x) + 3, sy(q.y) - 4); }
   const sb = lselBox();
@@ -1091,14 +1162,38 @@ function drawLevel() {
       g.drawImage(tileBitmap(lclip.t[y * lclip.w + x], lclip.a[y * lclip.w + x]), sx((lhover.x + x) * 8), sy((lhover.y + y) * 8), 8 * z, 8 * z);
     g.globalAlpha = 1; g.strokeStyle = '#fff'; g.strokeRect(sx(lhover.x * 8) + 0.5, sy(lhover.y * 8) + 0.5, lclip.w * 8 * z, lclip.h * 8 * z);
   }
-  if (lmode === 'obj' && ohover && !odrag && P.seqs[brushSeq]) {   // the ghost: what a click adds, its middle at the mouse
+  if (lmode === 'player' && ohover && !sdrag && P.cur) {   // the ghost: where a click puts him
+    const f = seqFirst(P.player.idle), b = f >= 0 && imgBitmap(f, P.player.shift);
+    if (b) { const x = Math.max(0, ohover.px - (b.width >> 1)), y = Math.max(0, ohover.py - (b.height >> 1));
+      g.globalAlpha = 0.45; g.drawImage(b, sx(x), sy(y), b.width * z, b.height * z); g.globalAlpha = 1; } }
+  if (lmode === 'obj' && adding && ohover && !odrag && P.seqs[brushSeq]) {   // the ghost: what a click adds, its middle at the mouse
     const f = seqFirst(brushSeq), b = f >= 0 && imgBitmap(f, 0);
     if (b) { const x = Math.max(0, ohover.px - (b.width >> 1)), y = Math.max(0, ohover.py - (b.height >> 1));
       g.globalAlpha = 0.5; g.drawImage(b, sx(x), sy(y), b.width * z, b.height * z); g.globalAlpha = 1;
       g.setLineDash([3, 3]); g.strokeStyle = '#f39cf3'; g.strokeRect(sx(x) + 0.5, sy(y) + 0.5, b.width * z, b.height * z); g.setLineDash([]); } }
   if (rectFrom && rectTo) { g.strokeStyle = '#fff'; const x0 = Math.min(rectFrom.x, rectTo.x), y0 = Math.min(rectFrom.y, rectTo.y);
     g.strokeRect(sx(x0 * 8) + 0.5, sy(y0 * 8) + 0.5, (Math.abs(rectTo.x - rectFrom.x) + 1) * 8 * z, (Math.abs(rectTo.y - rectFrom.y) + 1) * 8 * z); }
+  const sel = levelSelection();                       // what this mode works on: the same frame round it, and its name
+  if (sel) { const x = sx(sel.x) - 5, y = sy(sel.y) - 5, w = sel.w * z + 10, h = sel.h * z + 10;
+    g.lineWidth = 3; g.strokeStyle = '#000'; g.setLineDash([]); g.strokeRect(x + 0.5, y + 0.5, w, h);
+    g.lineWidth = 2; g.strokeStyle = '#fff'; g.setLineDash([6, 4]); g.lineDashOffset = -antOff; g.strokeRect(x + 0.5, y + 0.5, w, h);
+    g.setLineDash([]); g.lineDashOffset = 0; g.lineWidth = 1;
+    for (const [cx, cy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) { g.fillStyle = '#000'; g.fillRect(cx - 3, cy - 3, 7, 7); g.fillStyle = '#fff'; g.fillRect(cx - 2, cy - 2, 5, 5); }
+    g.font = 'bold 12px sans-serif'; const tw = g.measureText(sel.label).width, ly = y > 22 ? y - 20 : y + h + 6;
+    g.fillStyle = 'rgba(0,0,0,0.85)'; g.fillRect(x, ly, tw + 10, 17); g.fillStyle = '#fff'; g.fillText(sel.label, x + 5, ly + 13); }
 }
+// What the Place mode works on, in the level: the chosen object, the player start, the start screen or the goal box
+function levelSelection() {
+  if (lmode === 'obj' && P.objects[selObj]) { const o = P.objects[selObj], q = objBox(o);
+    return { x: q.x, y: q.y, w: q.w, h: q.h, label: `${KIND_UI[o.kind] ? KIND_UI[o.kind][0] : 'Object'} · ${seqName(o.seq)}` }; }
+  if (lmode === 'player' && P.cur) { const im = heroImage(); return { x: P.player.x, y: P.player.y, w: im.w, h: im.h, label: 'Player start: drag me' }; }
+  if (lmode === 'screen' && P.cur && P.level.scroll) { const c = startCamera(); return { x: c.x, y: c.y, w: 320, h: 240, label: 'Start screen: drag me' }; }
+  if (lmode === 'goal' && P.cur && P.goal) return { ...P.goal, label: 'Goal' };
+  return null;
+}
+let antOff = 0;                                       // the selection's dashes creep round it
+setInterval(() => { const t = document.querySelector('#tabs button.on');
+  if (!t || t.dataset.tab !== 'level' || odrag || sdrag || painting || !levelSelection()) return; antOff = (antOff + 2) % 10; drawLevel(); }, 150);
 function slotName(i) { return i ? `${i}: ${P.levels[i].name}` : 'Title screen'; }
 function refreshSlots() {
   $('lSlot').innerHTML = P.levels.map((sl, i) => `<option value="${i}">${esc(slotName(i))}</option>`).join(''); $('lSlot').value = P.cur;
@@ -1110,6 +1205,8 @@ function refreshSlots() {
   $('lDelLv').disabled = !P.cur || P.levels.length <= 2; $('lDupLv').disabled = $('lAddLv').disabled = P.levels.length > MAX_LEVELS;
   $('lLeftLv').disabled = P.cur <= 1; $('lRightLv').disabled = !P.cur || P.cur >= P.levels.length - 1;
   document.querySelectorAll('[data-lmode="player"],[data-lmode="goal"]').forEach(b => b.disabled = !P.cur);
+  document.querySelector('[data-lmode="screen"]').disabled = !P.cur || !P.level.scroll;
+  if (lmode === 'screen' && (!P.cur || !P.level.scroll)) setLmode('tile');
   $('titleBox').style.display = P.cur ? 'none' : '';
   if (!P.cur) {
     const opts = CSS.map((n, i) => `<option value="${i}">${i}</option>`).join('');
@@ -1128,8 +1225,9 @@ function refreshSlots() {
   }
 }
 function slotOps() {
-  const go = i => { useSlot(i); selObj = -1; lview = { x: 0, y: 0 }; if (!P.cur && (lmode === 'player' || lmode === 'goal')) lmode = 'tile'; changed('all'); };
+  const go = i => { useSlot(i); selObj = -1; lview = { x: 0, y: 0 }; if (!P.cur && (lmode === 'player' || lmode === 'goal' || lmode === 'screen')) setLmode('tile'); changed('all'); };
   $('lSlot').onchange = () => go(+$('lSlot').value);
+  $('cSlot').onchange = () => go(+$('cSlot').value);   // (Settings: the level whose size is shown)
   $('lAddLv').onclick = () => { snapshot(); syncSlot(); P.levels.splice(P.cur + 1, 0, emptySlot(P.cur + 1)); go(P.cur + 1); };
   $('lDupLv').onclick = () => { snapshot(); syncSlot(); const c = JSON.parse(JSON.stringify(P.levels[P.cur])); c.name = P.cur ? c.name + ' copy' : 'Level';
     P.levels.splice(Math.max(1, P.cur + 1), 0, c); go(Math.max(1, P.cur + 1)); };
@@ -1170,7 +1268,7 @@ const KIND_UI = [['Decoration', ['flower', 'torch', 'deco']], ['Coin (collect)',
   ['Enemy: flies', ['bird', 'bat', 'fly']], ['Enemy: chases', ['chase', 'beetle']], ['Switch', ['switch', 'lever']],
   ['Platform', ['plank', 'platform', 'raft']], ['Extra life', ['life', '1up']], ['Health', ['heart', 'health']], ['Pop-up', ['mud', 'pop']]];
 const KIND_COL = ['#666', '#ff0', '#f44', '#0ff', '#f80', '#f0f', '#f44', '#f44', '#f44', '#8f8', '#a8f', '#4f4', '#4f4', '#f44'];
-let brushKind = 1, brushSeq = 0, ohover = null, odrag = null;
+let brushKind = 1, brushSeq = 0, ohover = null, odrag = null, sdrag = null, adding = false;   // (adding: + Add object)   // (sdrag: the player start or the first screen)
 let ogOpen = { moves: true };                     // which setting groups are open (kept in this browser)
 try { ogOpen = JSON.parse(localStorage.getItem('sparx-obj-groups')) || ogOpen; } catch (e) { }
 // A new object of the chosen kind and picture, its middle where clicked, with the kind's usual settings
@@ -1179,7 +1277,7 @@ function newObject(px, py) {
   return { x: Math.max(0, px - (im.w >> 1)), y: Math.max(0, py - (im.h >> 1)), seq: brushSeq, fx: false, shift: 0, kind: k,
     points: { 1: 100, 5: 500, 6: 200, 7: 300, 8: 300, 9: 50, 13: 150 }[k] || 0, speed: k === 7 ? 1 : 0.5,
     range: k === 8 ? 56 : k === 13 ? 40 : 64, stomp: true, hits: 1, rate: 0, srange: 96, opens: 0, slide: 0, closes: true, near: 32,
-    sw: 1, axis: 0, wait: 30, heal: 1, up: 90, hid: 60 };
+    sw: 1, axis: 0, wait: 30, heal: 1, up: 90, hid: 60, eseq: -1, espeed: 0, open0: false, toggle: false };
 }
 // The groups of settings a kind has
 function objGroups(o) { const k = o.kind, en = k >= 6 && k <= 8, g = ['looks'];
@@ -1202,10 +1300,10 @@ function objSummary(o, g) {
       : k === 8 ? `speed ${o.speed}, comes after him within ${o.range}` : k === 10 ? `${o.axis ? 'up and down' : 'across'} ${o.range} pixels, speed ${o.speed}, waits ${o.wait}`
       : `rises within ${o.range}, up ${o.up}, hidden ${o.hid} frames`;
     case 'beaten': return o.stomp ? `yes: ${o.hits || 1} hit${(o.hits || 1) > 1 ? 's' : ''}` : 'no (avoid it)';
-    case 'shoots': return o.rate ? `every ${o.rate} frames within ${o.srange}` : 'no';
+    case 'shoots': return o.rate ? `every ${o.rate} frames within ${o.srange}` + (o.eseq >= 0 && P.seqs[o.eseq] ? `, ${P.seqs[o.eseq].name}` : '') + (o.espeed ? `, speed ${o.espeed}` : '') : 'no';
     case 'door': return ['with a key', 'when he is near', 'by a switch'][o.opens || 0] + ', ' + (o.slide ? 'slides ' + ['', 'up', 'down', 'left', 'right'][o.slide] : 'disappears')
-      + (o.opens === 1 ? (o.closes !== false ? ', closes again' : ', stays open') : '');
-    case 'sw': return `number ${o.sw || 1}`;
+      + (o.opens === 1 ? (o.closes !== false ? ', closes again' : ', stays open') : '') + (o.opens === 2 && o.open0 ? ', starts open' : '');
+    case 'sw': return `number ${o.sw || 1}` + (o.kind === K_SWITCH && o.toggle ? ', flips back and forth' : '');
     case 'heal': return `gives back ${o.heal || 1}`;
   }
   return '';
@@ -1223,19 +1321,26 @@ function renderObjBar() {
   $('picBtns').innerHTML = '';
   P.seqs.forEach((sq, i) => { const b = document.createElement('button'); b.className = 'pbtn' + (i === brushSeq ? ' on' : ''); b.title = sq.name;
     const c = document.createElement('canvas'); fitPicture(c, i, 32); b.append(c, document.createTextNode(sq.name.slice(0, 10)));
-    b.onclick = () => { brushSeq = i; renderObjBar(); renderObjSide(); }; $('picBtns').append(b); });
+    b.onclick = () => { brushSeq = i; adding = true; selObj = -1; renderObjBar(); renderObjSide(); drawLevel(); }; $('picBtns').append(b); });
   if (!P.seqs.length) $('picBtns').innerHTML = '<span class="note">Make an animation first (Sprites tab)</span>';
-  document.querySelectorAll('#kindBtns .kbtn').forEach(b => b.onclick = () => { brushKind = +b.dataset.k;
-    const words = KIND_UI[brushKind][1], f = P.seqs.findIndex(sq => words.some(w => sq.name.toLowerCase().includes(w)));
-    if (f >= 0) brushSeq = f; renderObjBar(); renderObjSide(); });
+  document.querySelectorAll('#kindBtns .kbtn').forEach(b => b.onclick = () => { brushKind = +b.dataset.k;   // (any picture can do anything:
+    adding = true; selObj = -1; renderObjBar(); renderObjSide(); drawLevel(); });                             //  the picture stays as chosen)
+  if (adding) { stripShow($('picBtns')); stripShow($('kindBtns')); }
+  setTimeout(stripArrows, 0);
 }
 // The right-hand side: the chosen object (or what a click adds), its settings in folding groups, the level's objects
 function renderObjSide() {
   const o = P.objects[selObj];
-  if (!o) { fitPicture($('oBig'), brushSeq, 88); $('oHead').textContent = 'Next click adds: ' + KIND_UI[brushKind][0];
-    $('oSub').textContent = `${seqName(brushSeq)}. Choose what it does and its picture above, then click in the level.`; }
-  else { fitPicture($('oBig'), o.seq, 88); $('oHead').textContent = KIND_UI[o.kind] ? KIND_UI[o.kind][0] : 'Object';
-    $('oSub').textContent = `${seqName(o.seq)} · object ${selObj + 1} of ${P.objects.length} · x ${o.x}, y ${o.y}`; showObj(); }
+  $('oAdd').textContent = adding ? 'Done adding' : '+ Add object'; $('oAdd').classList.toggle('on', adding);
+  $('oRows').classList.toggle('off', !adding);
+  if (adding) { fitPicture($('oBig'), brushSeq, 88); $('oHead').textContent = 'Adding: ' + KIND_UI[brushKind][0];
+    $('oSub').textContent = `Item: ${seqName(brushSeq)}. Click in the level to place it (as many as you like).`; }
+  else if (!o) { fitPicture($('oBig'), -1, 88); $('oHead').textContent = 'Nothing selected';
+    $('oSub').textContent = 'Click an object in the level to edit it, or + Add object.'; }
+  else { fitPicture($('oBig'), o.seq, 88); $('oHead').textContent = 'Editing: ' + (KIND_UI[o.kind] ? KIND_UI[o.kind][0] : 'Object');
+    $('oSub').textContent = `Item: ${seqName(o.seq)} · object ${selObj + 1} of ${P.objects.length} · x ${o.x}, y ${o.y}`; showObj(); }
+  $('lhelp').textContent = adding ? 'Adding: click in the level to place it. Click an object: edit it. Done adding or Esc: stop adding. Mouse wheel scrolls.'
+    : 'Click an object: edit it. Drag: move it. Delete key or right-click: remove it. Click an empty place or Esc: select nothing. + Add object: add more. Mouse wheel scrolls.';
   $('oKindRow').style.display = o ? '' : 'none';
   const gs = o ? objGroups(o) : [];
   document.querySelectorAll('#oGroups .ogrp').forEach(d => { const g = d.dataset.g, on = gs.includes(g), open = !!ogOpen[g];
@@ -1247,14 +1352,15 @@ function renderObjSide() {
     $('rSpeed').style.display = en || k === 10 ? '' : 'none'; $('rAxis').style.display = $('rWait').style.display = k === 10 ? '' : 'none';
     $('rRange').style.display = k === 7 || k === 8 || k === 10 || k === 13 ? '' : 'none'; $('rUp').style.display = k === 13 ? '' : 'none';
     $('lRange').textContent = { 7: 'Flies', 8: 'Comes after him within', 10: 'Moves', 13: 'Rises within' }[k] || 'Distance';
-    $('rNear').style.display = o.opens === 1 ? '' : 'none'; $('oFxLbl').textContent = moves(o) ? 'Starts going left' : 'Flip left-right'; }
+    $('rNear').style.display = o.opens === 1 ? '' : 'none'; $('rOpen0').style.display = o.opens === 2 ? '' : 'none';
+    $('rToggle').style.display = k === K_SWITCH ? '' : 'none'; $('oFxLbl').textContent = moves(o) ? 'Starts going left' : 'Flip left-right'; }
   $('oCount').textContent = P.objects.length;
   const sig = JSON.stringify([selObj, P.cur, P.objects.map(q => [q.kind, q.seq, q.x, q.y])]);
   if ($('oList').dataset.sig !== sig) { $('oList').dataset.sig = sig; $('oList').innerHTML = '';
     P.objects.forEach((q, i) => { const d = document.createElement('div'); if (i === selObj) d.className = 'on';
       const c = document.createElement('canvas'); fitPicture(c, q.seq, 18);
       d.append(c); d.insertAdjacentHTML('beforeend', `<span style="flex:1">${esc(seqName(q.seq))}</span><span class="note">${esc(KIND_UI[q.kind] ? KIND_UI[q.kind][0] : '')}</span><span class="note" style="width:62px;text-align:right">${q.x}, ${q.y}</span>`);
-      d.onclick = () => { selObj = i; const c2 = $('lvcanvas'), z = +$('lzoom').value;
+      d.onclick = () => { adding = false; selObj = i; const c2 = $('lvcanvas'), z = +$('lzoom').value;
         lview.x = q.x - (c2.width / z >> 1); lview.y = q.y - (c2.height / z >> 1); levelLimits(); renderObjSide(); drawLevel(); };
       $('oList').append(d); }); }
 }
@@ -1262,12 +1368,28 @@ function renderObjSide() {
 function objMode() {
   const on = lmode === 'obj';
   $('objBar').style.display = $('objSide').style.display = on ? '' : 'none';
-  $('tileSide').style.display = $('tileAttrRow').style.display = on ? 'none' : '';
-  $('ltools').style.display = on ? 'none' : 'contents';
+  $('tileSide').style.display = $('ctlTile').style.display = lmode === 'tile' ? '' : 'none';
+  $('ctlPlayer').style.display = lmode === 'player' ? '' : 'none';
+  $('ctlScreen').style.display = lmode === 'screen' ? '' : 'none';
+  $('ctlGoal').style.display = lmode === 'goal' ? '' : 'none';
   $('lhelp').textContent = on ? 'Click an empty place: add. Click an object: select it. Drag: move it. Delete key or right-click: remove it. Esc: select nothing. Mouse wheel scrolls.'
+    : lmode === 'player' ? 'Click: he starts there (his middle where you click). Drag him to move him. With a start screen put, he stays on it; without one, the screen is centred on him.'
+    : lmode === 'screen' ? 'Drag the yellow box (or click: its middle there): the first screen. He moves with it. Right-click or "Centre on the player": centred on him again.'
+    : lmode === 'goal' ? 'Drag a box: reaching it wins the level. Right-click: no goal box.'
     : 'Left button: place. Right button: rub out (tile 0). Mouse wheel scrolls (Shift + wheel: sideways).';
+  $('lhelp').title = $('lhelp').textContent;
   if (on) { renderObjBar(); renderObjSide(); }
+  stripArrows();
 }
+// Rows that do not fit scroll: their arrows (shown only when there is more that way), and the mouse wheel
+function stripArrows() { document.querySelectorAll('.srow .strip').forEach(st => { const r = st.parentNode.querySelectorAll('.sarr');
+  if (r.length < 2) return; r[0].style.visibility = st.scrollLeft > 0 ? '' : 'hidden';
+  r[1].style.visibility = st.scrollLeft + st.clientWidth < st.scrollWidth - 1 ? '' : 'hidden'; }); }
+function stripShow(st) { const on = st.querySelector('.on'); if (!on) return;   // (the chosen one scrolled into view)
+  const l = on.offsetLeft - st.offsetLeft; if (l < st.scrollLeft || l + on.offsetWidth > st.scrollLeft + st.clientWidth)
+    st.scrollLeft = Math.max(0, l - (st.clientWidth >> 1) + (on.offsetWidth >> 1)); }
+function setLmode(m) { lmode = m; document.querySelectorAll('[data-lmode]').forEach(x => x.classList.toggle('on', x.dataset.lmode === m)); objMode(); }
+function heroImage() { return P.images[seqFirst(P.player.idle)] || { w: 16, h: 16 }; }
 function deleteObj() { if (selObj < 0 || !P.objects[selObj]) return; snapshot(); P.objects.splice(selObj, 1); selObj = -1; changed('level'); }
 function showObj() {                              // the settings on the right show the chosen object
   const o = P.objects[selObj];
@@ -1277,6 +1399,10 @@ function showObj() {                              // the settings on the right s
   $('oRate').value = o.rate || 0; $('oSRange').value = o.srange || 96;
   $('oUp').value = o.up || 90; $('oHid').value = o.hid === undefined ? 60 : o.hid; $('oHeal').value = o.heal || 1; $('oAxis').value = o.axis || 0; $('oWait').value = o.wait === undefined ? 30 : o.wait;
   $('oOpens').value = o.opens || 0; $('oSlide').value = o.slide || 0; $('oCloses').checked = o.closes !== false; $('oNear').value = o.near || 32; $('oSw').value = o.sw || 1;
+  const gs = P.player.eshotSeq; $('oESeq').innerHTML = `<option value="-1">the game's (${esc(gs >= 0 && P.seqs[gs] ? P.seqs[gs].name : 'none')})</option>`
+    + P.seqs.map((q, i) => `<option value="${i}">${esc(q.name)}</option>`).join('');
+  $('oESeq').value = o.eseq >= 0 && P.seqs[o.eseq] ? o.eseq : -1; $('oESpd').value = o.espeed || 0;
+  $('oOpen0').checked = !!o.open0; $('oToggle').checked = !!o.toggle;
 }
 function objOps() {
   const upd = () => { const o = P.objects[selObj]; if (!o || lmode !== 'obj') return; snapshot();
@@ -1284,11 +1410,20 @@ function objOps() {
     o.fx = $('oFx').checked; o.shift = clamp(+$('oShift').value, 0, 15);
     o.speed = clamp(q(+$('oSpeed').value), 1 / 256, 4); o.range = clamp(Math.round(+$('oRange').value), 1, 4000); o.stomp = $('oStomp').checked;
     o.hits = clamp(Math.round(+$('oHits').value), 1, 9); o.rate = clamp(Math.round(+$('oRate').value), 0, 255);
-    o.srange = clamp(Math.round(+$('oSRange').value), 1, 255); Object.assign(o, doorFields()); changed('level'); renderObjSide(); };
-  for (const id of ['oKind', 'oPoints', 'oSeq', 'oFx', 'oShift', 'oSpeed', 'oRange', 'oStomp', 'oHits', 'oRate', 'oSRange', 'oOpens', 'oSlide', 'oCloses', 'oNear', 'oSw', 'oAxis', 'oWait', 'oHeal', 'oUp', 'oHid']) $(id).addEventListener('change', upd);
+    o.srange = clamp(Math.round(+$('oSRange').value), 1, 255); Object.assign(o, doorFields());
+    o.eseq = +$('oESeq').value; o.espeed = clamp(Math.round(+$('oESpd').value), 0, 8); o.open0 = $('oOpen0').checked; o.toggle = $('oToggle').checked;
+    changed('level'); renderObjSide(); };
+  for (const id of ['oKind', 'oPoints', 'oSeq', 'oFx', 'oShift', 'oSpeed', 'oRange', 'oStomp', 'oHits', 'oRate', 'oSRange', 'oOpens', 'oSlide', 'oCloses', 'oNear', 'oSw', 'oAxis', 'oWait', 'oHeal', 'oUp', 'oHid', 'oESeq', 'oESpd', 'oOpen0', 'oToggle']) $(id).addEventListener('change', upd);
   document.querySelectorAll('#oGroups .oghead').forEach(b => b.onclick = () => { const g = b.parentNode.dataset.g; ogOpen[g] = !ogOpen[g];
     try { localStorage.setItem('sparx-obj-groups', JSON.stringify(ogOpen)); } catch (e) { } renderObjSide(); });
   $('oDel').onclick = deleteObj;
+  $('oAdd').onclick = () => { adding = !adding; selObj = -1; renderObjBar(); renderObjSide(); drawLevel(); };
+  document.querySelectorAll('.srow').forEach(r => { const st = r.querySelector('.strip'), a = r.querySelectorAll('.sarr'); if (!st || a.length < 2) return;
+    a[0].onclick = () => { st.scrollLeft -= st.clientWidth * 0.8; setTimeout(stripArrows, 350); };
+    a[1].onclick = () => { st.scrollLeft += st.clientWidth * 0.8; setTimeout(stripArrows, 350); };
+    st.addEventListener('wheel', e => { if (st.scrollWidth <= st.clientWidth) return; e.preventDefault(); st.scrollLeft += e.deltaY || e.deltaX; setTimeout(stripArrows, 350); }, { passive: false });
+    st.addEventListener('scroll', stripArrows); });
+  window.addEventListener('resize', stripArrows);
 }
 // The door and switch settings on the right
 function doorFields() { return { up: clamp(Math.round(+$('oUp').value), 1, 255), hid: clamp(Math.round(+$('oHid').value), 0, 255), heal: clamp(Math.round(+$('oHeal').value), 1, 9), axis: +$('oAxis').value, wait: clamp(Math.round(+$('oWait').value), 0, 255), opens: +$('oOpens').value, slide: +$('oSlide').value, closes: $('oCloses').checked,
@@ -1323,7 +1458,17 @@ function levelMouse() {
   c.onmouseleave = () => { if (lhover || ohover) { lhover = ohover = null; drawLevel(); } };
   c.onmousedown = e => {
     const p = at(e); if (!inside(p)) return;
-    if (lmode === 'player') { snapshot(); P.player.x = p.px; P.player.y = p.py; changed('level'); return; }
+    if (lmode === 'player') {                        // on him: drag him; elsewhere: he starts there (his middle)
+      const im = heroImage(), q = P.player, cam = startCamera();   // (a start screen put: it stays, he stays on it)
+      if (p.px >= q.x && p.py >= q.y && p.px < q.x + im.w && p.py < q.y + im.h) { sdrag = { k: 'player', dx: p.px - q.x, dy: p.py - q.y, cam }; return; }
+      snapshot(); const k = P.scam ? keepIn(cam, p.px - (im.w >> 1), p.py - (im.h >> 1)) : { x: Math.max(0, p.px - (im.w >> 1)), y: Math.max(0, p.py - (im.h >> 1)) };
+      q.x = k.x; q.y = k.y; sdrag = { k: 'player', dx: p.px - q.x, dy: p.py - q.y, cam, moved: true }; changed('level'); return; }
+    if (lmode === 'screen') {                        // in the yellow box: drag it; elsewhere: its middle there
+      if (e.button === 2) { snapshot(); P.scam = null; changed('level'); return; }
+      const c0 = startCamera(), d = { cx: c0.x, cy: c0.y, px: P.player.x, py: P.player.y };
+      if (p.px >= c0.x && p.py >= c0.y && p.px < c0.x + 320 && p.py < c0.y + 240) { sdrag = { k: 'screen', dx: p.px - c0.x, dy: p.py - c0.y, ...d }; return; }
+      snapshot(); moveScreen(p.px - 160, p.py - 120, d);   // (clicked outside it: its middle there)
+      sdrag = { k: 'screen', dx: 160, dy: 120, moved: true, ...d }; changed('level'); return; }
     if (lmode === 'goal') {
       snapshot();
       if (e.button === 2) { P.goal = null; changed('level'); return; }
@@ -1332,10 +1477,11 @@ function levelMouse() {
     if (lmode === 'obj') {                           // the topmost object under the mouse
       let i = -1; for (let k = P.objects.length - 1; k >= 0 && i < 0; k--) { const b = objBox(P.objects[k]); if (p.px >= b.x && p.py >= b.y && p.px < b.x + b.w && p.py < b.y + b.h) i = k; }
       if (e.button === 2) { if (i >= 0) { selObj = i; deleteObj(); } return; }
-      if (i >= 0) { selObj = i; odrag = { i, dx: p.px - P.objects[i].x, dy: p.py - P.objects[i].y, moved: false }; renderObjSide(); drawLevel(); return; }
+      if (i >= 0) { adding = false; selObj = i; odrag = { i, dx: p.px - P.objects[i].x, dy: p.py - P.objects[i].y, moved: false }; renderObjSide(); drawLevel(); return; }
+      if (!adding) { selObj = -1; renderObjSide(); drawLevel(); return; }   // (editing: an empty place selects nothing)
       if (P.objects.length >= MAX_OBJ) { status('48 objects at most'); return; } if (!P.seqs.length) { status('Make an animation first (Sprites tab)'); return; }
-      snapshot(); P.objects.push(newObject(p.px, p.py));
-      selObj = P.objects.length - 1; changed('level'); renderObjSide(); return;
+      snapshot(); P.objects.push(newObject(p.px, p.py));        // (adding: placed; still adding)
+      selObj = -1; changed('level'); renderObjSide(); return;
     }
     const L = P.level, i = p.y * L.w + p.x;
     if (ltool === 'pick') { selTile = L.tiles[i]; const a = L.attrs[i]; $('lshift').value = a & 15; $('lfx').checked = !!(a & 64); $('lfy').checked = !!(a & 128); refreshLevelTiles(); return; }
@@ -1354,6 +1500,12 @@ function levelMouse() {
     const p = at(e);
     $('linfo').textContent = inside(p) ? `tile (${p.x}, ${p.y})  pixel (${p.px}, ${p.py})  holds tile ${P.level.tiles[p.y * P.level.w + p.x]}` : '';
     if (ltool === 'paste' && lmode === 'tile' && !painting) { lhover = p; drawLevel(); return; }
+    if (sdrag) { if (!sdrag.moved) { snapshot(); sdrag.moved = true; }
+      if (sdrag.k === 'player') { const x = p.px - sdrag.dx, y = p.py - sdrag.dy, k = P.scam ? keepIn(sdrag.cam, x, y) : { x: Math.max(0, x), y: Math.max(0, y) };
+        P.player.x = k.x; P.player.y = k.y; }
+      else moveScreen(p.px - sdrag.dx, p.py - sdrag.dy, sdrag);
+      drawLevel(); return; }
+    if (lmode === 'player') { ohover = p; drawLevel(); return; }
     if (lmode === 'obj') {                           // dragging an object, or the ghost of what a click adds
       if (odrag) { const o = P.objects[odrag.i]; if (!odrag.moved) { snapshot(); odrag.moved = true; }
         o.x = Math.max(0, p.px - odrag.dx); o.y = Math.max(0, p.py - odrag.dy); drawLevel(); renderObjSide(); return; }
@@ -1369,6 +1521,7 @@ function levelMouse() {
   };
   window.addEventListener('mouseup', () => {
     if (odrag) { const m = odrag.moved; odrag = null; if (m) changed('level'); return; }
+    if (sdrag) { const m = sdrag.moved; sdrag = null; if (m) changed('level'); return; }
     if (!painting) return;
     if (painting === 3) { painting = 0; changed('level'); return; }
     if (painting === 4) { painting = 0; drawLevel(); return; }
@@ -1383,7 +1536,8 @@ function levelMouse() {
     if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) lview.x += d; else lview.y += d; levelLimits(); drawLevel(); };
   $('lsx').oninput = () => { lview.x = +$('lsx').value; drawLevel(); };
   $('lsy').oninput = () => { lview.y = +$('lsy').value; drawLevel(); };
-  document.querySelectorAll('[data-lmode]').forEach(b => b.onclick = () => { lmode = b.dataset.lmode; selObj = -1; objMode(); drawLevel();
+  $('lCamReset').onclick = () => { snapshot(); P.scam = null; changed('level'); };
+  document.querySelectorAll('[data-lmode]').forEach(b => b.onclick = () => { lmode = b.dataset.lmode; selObj = -1; adding = false; objMode(); drawLevel();
     document.querySelectorAll('[data-lmode]').forEach(x => x.classList.toggle('on', x === b)); });
   document.querySelectorAll('[data-ltool]').forEach(b => b.onclick = () => { setLtool(b.dataset.ltool); lmode = 'tile'; objMode();
     document.querySelectorAll('[data-lmode]').forEach(x => x.classList.toggle('on', x.dataset.lmode === 'tile')); drawLevel(); });
@@ -1414,6 +1568,8 @@ function refreshKeys() {
 function refreshSettings() {
   refreshKeys();
   const L = P.level, d = P.deadzone, p = P.player;
+  $('cSlot').innerHTML = P.levels.map((sl, i) => `<option value="${i}">${esc(slotName(i))}</option>`).join(''); $('cSlot').value = P.cur;
+  for (const id of ['cScroll', 'cW', 'cH', 'cApply']) $(id).disabled = !P.cur;   // (the title screen: always one screen)
   $('cScroll').checked = L.scroll;
   $('cW').innerHTML = Object.keys(WIDTHS).map(w => `<option>${w}</option>`).join(''); $('cW').value = L.w;
   $('cH').value = L.h; $('cW').disabled = $('cH').disabled = !L.scroll;
@@ -1474,14 +1630,34 @@ function clamp(v, a, b) { v = Number.isFinite(v) ? v : a; return Math.max(a, Mat
 // The game rules (the same as PLAY.PRG: positions in 1/256 pixels)
 // ===================================================================
 const fx8 = v => Math.round(v * 256);
-function startCamera() {
-  const p = P.player, L = P.level;
-  if (!L.scroll) return { x: 0, y: 0 };
-  let cx = p.x + p.hx + (p.hw >> 1) - 160, cy = p.y + p.hy + (p.hh >> 1) - 120;
-  return followCamera({ x: cx, y: cy }, p.x, p.y);
+// A level's first screen: where it was put (Start screen), else centred on him; then moved just enough to have him
+// inside the scrolling box, and kept inside the level (as the game keeps it)
+// A level's first screen: where it was put (Start screen; kept in the level), else centred on him (and kept so he
+// is inside the scrolling box, and inside the level)
+function camFor(L, start, scam) {
+  const p = P.player; if (!L.scroll) return { x: 0, y: 0 };
+  if (scam) return { x: Math.max(0, Math.min(scam.x, L.w * 8 - 320)), y: Math.max(0, Math.min(scam.y, L.h * 8 - 240)) };
+  return followCamera({ x: start.x + p.hx + (p.hw >> 1) - 160, y: start.y + p.hy + (p.hh >> 1) - 120 }, start.x, start.y, L);
 }
-function followCamera(cam, x, y) {
-  const p = P.player, L = P.level, d = P.deadzone;
+// The scrolling box as a level starts: widened to take him in where he stands on the first screen (so the screen
+// stays until he walks out of it); narrowDz brings each side back to the game's as he walks in
+function widenDz(cam, x, y) { const p = P.player, d = P.deadzone, l = x + p.hx - cam.x, t = y + p.hy - cam.y;
+  return { x0: Math.min(d.x0, Math.max(0, l)), x1: Math.max(d.x1, Math.min(320, l + p.hw)),
+           y0: Math.min(d.y0, Math.max(0, t)), y1: Math.max(d.y1, Math.min(240, t + p.hh)) }; }
+function narrowDz(dz, cam, x, y) { const p = P.player, d = P.deadzone, l = x + p.hx - cam.x, t = y + p.hy - cam.y;
+  if (dz.x0 < l) dz.x0 = Math.min(d.x0, l); if (l + p.hw < dz.x1) dz.x1 = Math.max(d.x1, l + p.hw);
+  if (dz.y0 < t) dz.y0 = Math.min(d.y0, t); if (t + p.hh < dz.y1) dz.y1 = Math.max(d.y1, t + p.hh); }
+function startCamera() { return camFor(P.level, P.player, P.scam); }
+// Where he can start (x, y) on the screen at cam: inside it (and the level)
+function keepIn(cam, x, y) { const im = heroImage();
+  return { x: Math.round(Math.max(cam.x, Math.min(cam.x + 320 - im.w, x))), y: Math.round(Math.max(cam.y, Math.min(cam.y + 240 - im.h, y))) }; }
+// The start screen put at (x, y) (kept in the level), carrying him along where he stands on it
+function moveScreen(x, y, d) {
+  const L = P.level, c = { x: Math.max(0, Math.min(L.w * 8 - 320, Math.round(x))), y: Math.max(0, Math.min(L.h * 8 - 240, Math.round(y))) };
+  const k = keepIn(c, d.px + c.x - d.cx, d.py + c.y - d.cy); P.scam = c; P.player.x = k.x; P.player.y = k.y;
+}
+function followCamera(cam, x, y, L = P.level, d = P.deadzone) {
+  const p = P.player;
   if (!L.scroll) return { x: 0, y: 0 };
   let cx = cam.x, cy = cam.y;
   const l = x + p.hx, t = y + p.hy;
@@ -1504,6 +1680,7 @@ function solid(c, r) { return tkind(c, r) === TK_SOLID; }
 // Where a walker, flyer or platform can ever be, as a box (l, t to r, b, r and b just outside), on map L of type td:
 // it moves (on the Play tab and in PLAY) while any of this box is on screen. A walker's: along its row from where it
 // would turn on the left (a wall, or in platform levels the end of its ledge) to where it would turn on the right.
+const COYOTE = 6;                                 // frames after walking off an edge in which a jump still works
 function pathBox(o, L, td) {
   const q = objBox(o), b = { l: o.x, t: o.y, r: o.x + q.w, b: o.y + q.h };
   if (o.kind === K_FLY || (o.kind === K_PLAT && !o.axis)) b.r += o.range;
@@ -1539,7 +1716,11 @@ class Game {
     this.hp = P.objects.map(o => isEnemy(o) ? o.hits || 1 : 1); this.inv = P.objects.map(() => 0);   // hits left; flashing (frames)
     this.etm = P.objects.map(() => 0);           // frames towards each enemy's next shot
     this.dst = P.objects.map(() => 0); this.doff = P.objects.map(() => 0);   // doors: 0 shut, 1 opening, 2 open, 3 closing; slid
-    this.flip = P.objects.map(() => false);      // switches flipped
+    this.flip = P.objects.map(() => 0);          // switches: 0 not flipped yet, 1 flipped, 2 flipped back
+    this.swNow = P.objects.map(() => false); this.swLast = P.objects.map(() => false);   // switches touched this frame, last frame
+    this.dwant = P.objects.map(o => o.kind === K_DOOR && o.opens === D_SW && o.open0 ? 1 : 0);   // switch doors: to be open
+    P.objects.forEach((o, i) => { if (this.dwant[i]) { this.dst[i] = 2; this.gone[i] = true; this.doff[i] = !o.slide ? 0 : objBox(o)[o.slide <= 2 ? 'h' : 'w'];
+      this.ox[i] = (o.x + (o.slide === 3 ? -this.doff[i] : o.slide === 4 ? this.doff[i] : 0)) * 256; this.oy[i] = (o.y + (o.slide === 1 ? -this.doff[i] : o.slide === 2 ? this.doff[i] : 0)) * 256; } });
     this.pw = P.objects.map(() => 0);            // platforms: frames left of waiting at an end
     this.pst = P.objects.map(() => 0); this.pt = P.objects.map(() => 0);   // pop-ups: 0 hidden, 1 up, 2 beaten; frames left
     P.objects.forEach((o, i) => { if (o.kind === K_POP) this.gone[i] = true; });   // (hidden at first)
@@ -1637,15 +1818,15 @@ class Game {
       const b = this.body(), R = p.reach, side = !td || this.face === 2;
       const a = side ? { x: this.left ? b.x - R : b.x + b.w, y: b.y, w: R, h: b.h } : { x: b.x, y: this.face === 1 ? b.y - R : b.y + b.h, w: b.w, h: R };
       P.objects.forEach((o, i) => { if (this.hittable(i, a)) this.hit(i, sounds);
-        else if (o.kind === K_SWITCH && !this.flip[i] && this.vis[i] && overlap(a, this.hitBox(i))) this.flipSwitch(i, sounds); });
+        else if (o.kind === K_SWITCH && (o.toggle || !this.flip[i]) && this.vis[i] && overlap(a, this.hitBox(i))) this.trySwitch(i, sounds); });
     }
     for (let k = 0; k < 2; k++) { const sh = this.shots[k]; if (!sh) continue;
       sh.x += sh.dx * p.shotSpeed; sh.y += sh.dy * p.shotSpeed;
       if (sh.x + sh.w <= this.cam.x || sh.x >= this.cam.x + 320 || sh.y + sh.h <= this.cam.y || sh.y >= this.cam.y + 240
           || solid((sh.x + (sh.w >> 1)) >> 3, (sh.y + (sh.h >> 1)) >> 3)) { this.shots[k] = null; continue; }
-      for (let i = 0; i < P.objects.length; i++) { const o = P.objects[i], sw = o.kind === K_SWITCH && !this.flip[i];
+      for (let i = 0; i < P.objects.length; i++) { const o = P.objects[i], sw = o.kind === K_SWITCH && (o.toggle || !this.flip[i]);
         if (!(isEnemy(o) || sw) || !this.vis[i] || this.gone[i] || !overlap(sh, this.hitBox(i))) continue;
-        if (sw) this.flipSwitch(i, sounds);           // (a switch not yet flipped: flipped)
+        if (sw) this.trySwitch(i, sounds);            // (a switch not yet flipped, or one that flips back: flipped)
         else if (o.stomp && !this.inv[i]) this.hit(i, sounds);   // (one that cannot be hit, or is flashing, stops it too)
         this.shots[k] = null; break; }
     }
@@ -1655,7 +1836,7 @@ class Game {
   // towards him, in top-down levels towards him in one of 8 directions. The shots fly; one ends off the screen,
   // with a solid tile at its middle, or at him (a life lost).
   enemyShots(sounds) {
-    const p = P.player, td = curType(), es = P.images[seqFirst(p.eshotSeq)] || { w: 8, h: 8 };
+    const td = curType();
     P.objects.forEach((o, i) => {
       if (!moves(o) || !o.rate || !this.vis[i] || this.gone[i] || this.inv[i]) return;
       if (this.etm[i] < o.rate) this.etm[i]++;
@@ -1667,24 +1848,35 @@ class Game {
       if (!td) { sx = dx < 0 ? -1 : 1; sy = 0; }
       else { const ax = Math.abs(dx), ay = Math.abs(dy);
         sx = ax * 2 > ay ? Math.sign(dx) : 0; sy = ay * 2 > ax ? Math.sign(dy) : 0; if (!sx && !sy) sy = 1; }
-      this.eshots[k] = { x: b.x + (b.w >> 1) - (es.w >> 1), y: b.y + (b.h >> 1) - (es.h >> 1), w: es.w, h: es.h, dx: sx, dy: sy };
+      const es = eshotOf(o);                     // (its own shot, or the game's)
+      this.eshots[k] = { x: b.x + (b.w >> 1) - (es.w >> 1), y: b.y + (b.h >> 1) - (es.h >> 1), w: es.w, h: es.h, dx: sx, dy: sy, seq: es.seq, sp: es.speed };
       this.etm[i] = 0; sounds.push('eshot');
     });
     for (let k = 0; k < MAX_ESHOTS; k++) { const sh = this.eshots[k]; if (!sh) continue;
-      sh.x += sh.dx * p.eshotSpeed; sh.y += sh.dy * p.eshotSpeed;
+      sh.x += sh.dx * sh.sp; sh.y += sh.dy * sh.sp;
       if (sh.x + sh.w <= this.cam.x || sh.x >= this.cam.x + 320 || sh.y + sh.h <= this.cam.y || sh.y >= this.cam.y + 240
           || solid((sh.x + (sh.w >> 1)) >> 3, (sh.y + (sh.h >> 1)) >> 3)) { this.eshots[k] = null; continue; }
       if (overlap(sh, this.body())) { this.eshots[k] = null; this.hurt(sounds); if (this.state) break; }
     }
   }
   // The objects' animations step on; a switch shows its first picture, or flipped its second
-  stepObjects() { P.objects.forEach((o, i) => { if (o.kind === K_SWITCH) this.objTicks[i].step = this.flip[i] && P.seqs[o.seq] && P.seqs[o.seq].frames.length > 1 ? 1 : 0;
+  stepObjects() { P.objects.forEach((o, i) => { if (o.kind === K_SWITCH) this.objTicks[i].step = this.flip[i] === 1 && P.seqs[o.seq] && P.seqs[o.seq].frames.length > 1 ? 1 : 0;
     else advance(this.objTicks[i], P.seqs[o.seq]); }); }
   // A door starts opening: a sliding one slides, else it is gone at once
   openDoor(i) { if (P.objects[i].slide) this.dst[i] = 1; else { this.dst[i] = 2; this.gone[i] = true; } }
   // A switch flipped: its points, its sound, and every shut door with its number starts opening
-  flipSwitch(i, sounds) { const n = P.objects[i].sw || 1; this.flip[i] = true; this.addPoints(P.objects[i].points, sounds); sounds.push('switch');
-    P.objects.forEach((o, j) => { if (o.kind === K_DOOR && o.opens === D_SW && (o.sw || 1) === n && this.dst[j] === 0) this.openDoor(j); }); }
+  // Touched (or hit): one that flips once flips if not yet; one that flips back and forth flips when first touched,
+  // not again until nothing has touched it for a frame
+  trySwitch(i, sounds) { if (!P.objects[i].toggle) { if (!this.flip[i]) this.flipSwitch(i, sounds); return; }
+    if (!this.swLast[i] && !this.swNow[i]) this.flipSwitch(i, sounds); this.swNow[i] = true; }
+  // A switch flipped: its points (the first time), its sound, and its doors (those with its number): one that flips
+  // once puts them the other way from how they start, one that flips back and forth turns each round. One to open
+  // starts opening at once; one to shut shuts (in doors) when he is not in its doorway.
+  flipSwitch(i, sounds) { const s = P.objects[i], n = s.sw || 1; if (!this.flip[i]) this.addPoints(s.points, sounds);
+    this.flip[i] = this.flip[i] === 1 ? 2 : 1; sounds.push('switch');
+    P.objects.forEach((o, j) => { if (o.kind !== K_DOOR || o.opens !== D_SW || (o.sw || 1) !== n) return;
+      this.dwant[j] = s.toggle ? 1 - this.dwant[j] : o.open0 ? 0 : 1;
+      if (this.dwant[j] && (this.dst[j] === 0 || this.dst[j] === 3)) this.openDoor(j); }); }
   // Doors, after the enemies: one that opens when near opens with his middle within its distance of its middle (both
   // ways; from where it stands shut), and (closes again) shuts once he is further and not in its doorway; then the
   // sliding ones move SLIDE_SPEED pixels, open (gone) when slid their height (up, down) or width (left, right)
@@ -1699,6 +1891,8 @@ class Game {
         else if (!near && o.closes !== false && (st === 1 || st === 2) && !overlap(pb, b)) {
           if (o.slide) this.dst[i] = 3; else { this.dst[i] = 0; this.doff[i] = 0; } this.gone[i] = false; sounds.push('slide'); }
       }
+      if (o.opens === D_SW && !this.dwant[i] && (st === 1 || st === 2) && !overlap(pb, b)) {   // its switch shut it
+        if (o.slide) this.dst[i] = 3; else { this.dst[i] = 0; this.doff[i] = 0; } this.gone[i] = false; sounds.push('slide'); }
       if (!o.slide) return;
       const full = o.slide <= 2 ? b.h : b.w;
       if (this.dst[i] === 1) { this.doff[i] += SLIDE_SPEED; if (this.doff[i] >= full) { this.doff[i] = full; this.dst[i] = 2; this.gone[i] = true; } }
@@ -1745,14 +1939,15 @@ class Game {
     if (this.lifeNext > 0) while (Math.floor(this.score / 1000) >= this.lifeNext) { this.lifeNext += P.lifeEvery; if (this.lives < 9) this.lives++; if (sounds) sounds.push('life'); } }
   respawn() {
     const p = P.player;
-    this.x = p.x * 256; this.y = p.y * 256; this.vy = 0; this.ground = false; this.left = false;
+    this.x = p.x * 256; this.y = p.y * 256; this.vy = 0; this.ground = false; this.coy = 0; this.left = false;
     this.seq = -1; this.step = 0; this.tick = 0; this.jumpWas = false; this.climb = false; this.face = 0;
     this.health = P.health || 1; this.hurtT = 0;   // a new life: full health
     this.atk = 0; this.fireWas = false; this.shots = [null, null];   // attacking (frames left), fire held, the shots
     this.eshots = new Array(MAX_ESHOTS).fill(null);                 // the enemies' shots
     this.ride = -1;                              // the platform he stands on (top-down: the raft he is on), or -1
     this.state = 0; this.timer = 0;                // 0 playing, 1 a life lost, 2 game over, 3 won, 4 next level, 5 title
-    this.cam = startCamera(); this.seen();
+    { const c = startCamera(), x = this.x >> 8, y = this.y >> 8; this.dz = widenDz(c, x, y); this.cam = followCamera(c, x, y, P.level, this.dz); }
+    this.seen();
   }
   frame(inp) {                                     // inp: { left, right, jump }; returns the sounds to play
     const p = P.player, L = P.level, sounds = [];
@@ -1775,6 +1970,7 @@ class Game {
       this.seen();
       return sounds;
     }
+    { const t = this.swLast; this.swLast = this.swNow; this.swNow = t.fill(false); }   // (switches: last frame's touches)
     this.movePlatforms();
     if (curType()) return this.frameTopDown(inp, sounds);
     const walk = fx8(p.walk), jump = fx8(p.jump), grav = fx8(p.gravity), maxf = fx8(p.fall), climbS = fx8(p.climb);
@@ -1787,7 +1983,7 @@ class Game {
     let L0 = lad();
     if (!this.climb && ((inp.up && L0.on) || (inp.down && (L0.on || L0.under)))) { this.climb = true; this.vy = 0; }
     const jumpIn = !!(inp.jump || (inp.up && !L0.on && !L0.under));      // (up jumps away from ladders)
-    if (jumpIn && !this.jumpWas && (this.ground || this.climb)) { this.vy = -jump; this.ground = false; this.climb = false; sounds.push('jump'); }
+    if (jumpIn && !this.jumpWas && (this.ground || this.climb || this.coy)) { this.vy = -jump; this.ground = false; this.climb = false; this.coy = 0; sounds.push('jump'); }
     this.jumpWas = jumpIn;
     if (this.climb) this.vy = inp.up && !inp.down ? -climbS : inp.down && !inp.up ? climbS : 0;
     else {
@@ -1828,6 +2024,7 @@ class Game {
             this.y = (q.y - p.hy - p.hh) * 256; this.vy = 0; this.ground = true; this.ride = i; break; } } } }
     else if (this.vy < 0) { const r = (iy + p.hy) >> 3; for (let c = lc; c <= rc; c++) if (solid(c, r)) { this.y = ((r + 1) * 8 - p.hy) * 256; this.vy = 0; break; } }
     if (this.ground && !wasGround && !this.climb) sounds.push('land');
+    this.coy = this.ground ? COYOTE : Math.max(0, this.coy - 1);   // (a jump still works for a few frames after walking off an edge)
     if (this.climb) { const L1 = lad(); if (!L1.on && !(L1.under && inp.down)) this.climb = false; }   // off the ladder
     return this.after(inp, sounds, vx);
   }
@@ -1873,13 +2070,13 @@ class Game {
       for (let i = 0; i < P.objects.length; i++) {
         const o = P.objects[i], b2 = this.hitBox(i); if (!o.kind || o.kind === K_DOOR || !this.vis[i] || !overlap(b, b2)) continue;
         if (isEnemy(o) && this.inv[i]) continue;    // (just hit: harmless while it flashes)
-        if (o.kind === K_SWITCH) { if (!this.flip[i]) this.flipSwitch(i, sounds); }
+        if (o.kind === K_SWITCH) this.trySwitch(i, sounds);
         else if (o.kind === 1) { this.gone[i] = true; this.addPoints(o.points, sounds); sounds.push('collect'); }
         else if (o.kind === 3) { this.gone[i] = true; this.keys++; this.addPoints(o.points, sounds); sounds.push('key'); }
         else if (isEnemy(o) && o.stomp && !td && by + p.hh - 1 < b2.y + (b2.h >> 1)) {
           // his feet higher than its middle (going up or down): a hit (its last: beaten), and he bounces (higher with jump held)
           this.hit(i, sounds);
-          this.vy = inp.jump ? -jump : -(jump >> 1); this.ground = false;
+          this.vy = inp.jump ? -jump : -(jump >> 1); this.ground = false; this.coy = 0;
         }
         else if (o.kind === K_LIFE) { this.gone[i] = true; this.addPoints(o.points, sounds); this.oneUp(sounds); }
         else if (o.kind === K_HEALTH) { this.gone[i] = true; this.addPoints(o.points, sounds); this.health = Math.min(P.health || 1, this.health + (o.heal || 1)); sounds.push('health'); }
@@ -1902,7 +2099,8 @@ class Game {
     if (s !== this.seq) { this.seq = s; this.step = 0; this.tick = 0; }
     else if (atkAnim || td || !this.climb || this.vy || vx) advance(this, P.seqs[s]);   // (on a ladder: only while moving)
     this.stepObjects();
-    this.cam = followCamera(this.cam, this.x >> 8, this.y >> 8);
+    narrowDz(this.dz, this.cam, this.x >> 8, this.y >> 8);
+    this.cam = followCamera(this.cam, this.x >> 8, this.y >> 8, P.level, this.dz);
     this.seen();
     return sounds;
   }
@@ -2061,7 +2259,7 @@ function playFrame() {
   if (game.shots && game.state !== 5) for (const sh of game.shots) if (sh) {   // the shots: their animation's first picture
     const b = imgBitmap(seqFirst(P.player.shotSeq), P.player.shift, sh.dx < 0); if (b) g.drawImage(b, (sh.x - cam.x) * z, (sh.y - cam.y) * z, b.width * z, b.height * z); }
   if (game.eshots && game.state !== 5) for (const sh of game.eshots) if (sh) {   // the enemies' shots
-    const b = imgBitmap(seqFirst(P.player.eshotSeq), 0, sh.dx < 0); if (b) g.drawImage(b, (sh.x - cam.x) * z, (sh.y - cam.y) * z, b.width * z, b.height * z); }
+    const b = imgBitmap(seqFirst(sh.seq), 0, sh.dx < 0); if (b) g.drawImage(b, (sh.x - cam.x) * z, (sh.y - cam.y) * z, b.width * z, b.height * z); }
   // the text layer: lives, and the messages (as PLAY shows them)
   const txt = (t, col, row, colr) => { g.font = `bold ${4 * z * 1.1}px monospace`; g.fillStyle = colr; g.textBaseline = 'top';
     for (let i = 0; i < t.length; i++) g.fillText(t[i], (col + i) * 4 * z, row * 4 * z); };
@@ -2239,7 +2437,11 @@ function refreshMusic() {
   if (s) { $('mName').value = s.name; $('mStep').value = s.step; $('mLen').value = s.length; $('mLoop').checked = s.loop;
     $('mBpm').textContent = `(${Math.round(3600 / (4 * s.step))} beats a minute, 4 steps a beat)`; }
   const opts = '<option value="-1">(none)</option>' + P.songs.map((s, i) => `<option value="${i}">${i}: ${esc(s.name)}</option>`).join('');
-  [['uTitle', 'title'], ['uLevel', 'level'], ['uWin', 'win'], ['uOver', 'over']].forEach(([id, k]) => { $(id).innerHTML = opts; $(id).value = P.music[k]; });
+  [['uTitle', 'title'], ['uWin', 'win'], ['uOver', 'over']].forEach(([id, k]) => { $(id).innerHTML = opts; $(id).value = P.music[k]; });
+  $('uLevels').innerHTML = P.levels.slice(1).map((sl, k) => `<tr><td>Level ${esc(slotName(k + 1))}</td><td><select data-uslot="${k + 1}">${opts}</select></td></tr>`).join('');
+  $('uLevels').querySelectorAll('select').forEach(sel => { const i = +sel.dataset.uslot;   // (each level's own song; the one being
+    sel.value = i === P.cur ? P.music.level : P.levels[i].song;                            //  edited keeps it in P.music.level)
+    sel.onchange = () => { snapshot(); if (i === P.cur) P.music.level = +sel.value; else P.levels[i].song = +sel.value; changed('music'); }; });
   document.querySelectorAll('[data-voice]').forEach(b => b.classList.toggle('on', +b.dataset.voice === mvoice));
   drawMusic();
 }
@@ -2293,7 +2495,7 @@ function musicOps() {
   set('mStep', (s, e) => s.step = clamp(Math.round(+e.value), 1, 60));
   set('mLen', (s, e) => { s.length = clamp(Math.round(+e.value), 4, 256); s.voices = s.voices.map(v => v.filter(x => x.s < s.length).map(x => ({ ...x, l: Math.min(x.l, s.length - x.s) }))); });
   set('mLoop', (s, e) => s.loop = e.checked);
-  [['uTitle', 'title'], ['uLevel', 'level'], ['uWin', 'win'], ['uOver', 'over']].forEach(([id, k]) => $(id).onchange = () => { snapshot(); P.music[k] = +$(id).value; changed('music'); });
+  [['uTitle', 'title'], ['uWin', 'win'], ['uOver', 'over']].forEach(([id, k]) => $(id).onchange = () => { snapshot(); P.music[k] = +$(id).value; changed('music'); });
   $('mFrom').onclick = () => { try { const s = P.songs[curSong]; if (!s) return; const r = fromPlayStrings($('mStr1').value, $('mStr2').value); snapshot(); Object.assign(s, r); changed('music'); status('Filled from the PLAY strings'); } catch (e) { alert(e.message); } };
   $('mTo').onclick = () => { const s = P.songs[curSong]; if (!s) return; const r = toPlayStrings(s); $('mStr1').value = r[0]; $('mStr2').value = r[1]; status(r.note || 'Written as PLAY strings'); };
 }
@@ -2445,7 +2647,7 @@ function buildExport() {
   if (p.idle < 0 || !P.seqs[p.idle] || !P.seqs[p.idle].frames.length) throw new Error('Pick the player\'s standing animation (Settings tab).');
   for (const s of P.seqs) if (!s.frames.length) throw new Error('The animation "' + s.name + '" has no pictures.');
   if (p.attack === 2 && !(p.shotSeq >= 0 && P.seqs[p.shotSeq])) throw new Error('Pick the shot\'s animation (Settings tab), or another attack.');
-  if (LV.some(sl => sl.objects.some(o => moves(o) && o.rate > 0)) && !(p.eshotSeq >= 0 && P.seqs[p.eshotSeq]))
+  if (LV.some(sl => sl.objects.some(o => moves(o) && o.rate > 0 && !(o.eseq >= 0 && P.seqs[o.eseq]))) && !(p.eshotSeq >= 0 && P.seqs[p.eshotSeq]))
     throw new Error('Some enemies shoot: pick the enemy shot\'s animation (Settings tab).');
   // tiles
   const tiles = new Uint8Array(P.tiles.length * 32);
@@ -2471,7 +2673,7 @@ function buildExport() {
   // the settings (loaded at $4000)
   const BASE = 0x5800, d = [];                            // (NAME.DAT loads at $5800, after PLAY.PRG)
   const b8 = v => d.push(v & 255), b16 = v => { d.push(v & 255, (v >> 8) & 255); };
-  d.push(83, 80, 88, 19);                                  // "SPX" 18 (the format: 1 editor 1.0, 2 1.1, 3 1.2, 4 1.3, 5 1.4, 6 1.5, 7 1.6, 8 1.7, 9 1.8, 10 1.9, 11 2.0, 12 2.1, 13 2.2, 14 2.3, 15 2.4, 16 2.5, 17 2.6, 18 2.7, 19 2.8.1)
+  d.push(83, 80, 88, 20);                                  // "SPX" 18 (the format: 1 editor 1.0, 2 1.1, 3 1.2, 4 1.3, 5 1.4, 6 1.5, 7 1.6, 8 1.7, 9 1.8, 10 1.9, 11 2.0, 12 2.1, 13 2.2, 14 2.3, 15 2.4, 16 2.5, 17 2.6, 18 2.7, 19 2.8.1, 20 2.9)
   // (the fields of one level: level 1's here; PLAY copies each level's record over them)
   b16(L.w); b16(L.h); b8(WIDTHS[L.w]); b8(L.scroll ? 1 : 0);
   const dz = P.deadzone; b16(dz.x0); b16(dz.x1); b16(dz.y0); b16(dz.y1);
@@ -2528,8 +2730,9 @@ function buildExport() {
   for (const k of order) { objAt[k] = here(); if (k === 1) setPtr(2, here()); LV[k].objects.forEach(o => { const q = objBox(o); b16(o.x); b16(o.y); b8(o.seq); b8(objFlags(o)); b8(o.shift); b8(o.kind); b16(bcd(o.points)); b8(q.w); b8(q.h);
     b16(moves(o) || o.kind === K_PLAT ? Math.max(1, fx8(o.speed)) : 0); b16(o.kind === K_FLY || o.kind === K_CHASE || o.kind === K_PLAT || o.kind === K_POP ? o.range : 0); });
     LV[k].objects.forEach(o => { const x = objExtra(o); b8(x[0]); b8(x[1]); });   // then 2 bytes each (objExtra)
-    LV[k].objects.forEach(o => { const b = pathBox(o, LV[k].level, LV[k].type || 0); b16(b.l); b16(b.r); b16(b.t); b16(b.b); }); }   // then 8 each: where it can be
-  // each level's record (35 bytes): its map's video address (3), width, height, step code, scrolling, start x, y,
+    LV[k].objects.forEach(o => { const b = pathBox(o, LV[k].level, LV[k].type || 0); b16(b.l); b16(b.r); b16(b.t); b16(b.b); });   // then 8 each: where it can be
+    LV[k].objects.forEach(o => { const e = eshotOf(o); b8(sq(e.seq)); b8(e.speed); b8(e.w); b8(e.h); }); }   // then 4 each: its shot
+  // each level's record (39 bytes): its map's video address (3), width, height, step code, scrolling, start x, y,
   // how many objects, their address, a goal (1/0) and its box, its song, its type, then the pixel columns its ladders
   // and its tiles that hurt span (lo, hi each; none: $7F00, $8000), so PLAY need not read the whole map to find them
   const spans = M => { const sp = [[0x7F00, 0x8000], [0x7F00, 0x8000]];
@@ -2541,7 +2744,8 @@ function buildExport() {
     b8(mapAt[k]); b8(mapAt[k] >> 8); b8(mapAt[k] >> 16); b16(M.w); b16(M.h); b8(WIDTHS[M.w]); b8(M.scroll ? 1 : 0);
     b16(sl.start.x); b16(sl.start.y); b8(sl.objects.length); b16(objAt[k]); b8(sl.goal && k ? 1 : 0); b16(g.x); b16(g.y); b16(g.w); b16(g.h);
     b8(sn(sl.song)); b8(sl.type || 0);                     // (27 bytes: + its type)
-    for (const [lo, hi] of spans(M)) { b16(lo); b16(hi); } };   // (35: + the spans)
+    for (const [lo, hi] of spans(M)) { b16(lo); b16(hi); }   // (35: + the spans)
+    const cam = camFor(M, sl.start, k ? sl.cam : null); b16(cam.x); b16(cam.y); };   // (39: + its first screen)
   { const a = here(); d[levAt] = a & 255; d[levAt + 1] = a >> 8; } for (let k = 1; k < LV.length; k++) record(k);
   { const a = here(); d[titAt] = a & 255; d[titAt + 1] = a >> 8; } record(0);
   // the title's text: row, column, colour, length, the letters; $FF at the end
@@ -2613,12 +2817,17 @@ function exportInc() {
 }
 // The 2 bytes after a level's objects, for each: an enemy: shoots every (frames, 0 never), within (pixels); a door:
 // how it opens (bits 0-1: 0 key, 1 near, 2 switch), slides (bits 2-4: 0 no, 1 up, 2 down, 3 left, 4 right), closes again
-// (bit 5), then within (pixels; near) or its switch number; a switch: 0, its number; a platform: 1 up and down (0 across),
+// (bit 5), starts open (bit 6; by a switch), then within (pixels; near) or its switch number; a switch: 1 flips back and
+// forth (0 once), its number; a platform: 1 up and down (0 across),
 // frames it waits at each end
+// An enemy's shot: its animation, speed, width, height (the game's unless it has its own)
+function eshotOf(o) { const p = P.player, seq = o.eseq >= 0 && P.seqs[o.eseq] ? o.eseq : p.eshotSeq, im = P.images[seqFirst(seq)] || { w: 8, h: 8 };
+  return { seq, speed: o.espeed || p.eshotSpeed, w: im.w, h: im.h }; }
 function objExtra(o) {
   if (moves(o)) return [o.rate || 0, o.srange || 96];
-  if (o.kind === K_DOOR) { const op = o.opens || 0; return [op | (o.slide || 0) << 2 | (op === D_NEAR && o.closes !== false ? 32 : 0), op === D_SW ? o.sw || 1 : op === D_NEAR ? o.near || 32 : 0]; }
-  if (o.kind === K_SWITCH) return [0, o.sw || 1];
+  if (o.kind === K_DOOR) { const op = o.opens || 0; return [op | (o.slide || 0) << 2 | (op === D_NEAR && o.closes !== false ? 32 : 0) | (op === D_SW && o.open0 ? 64 : 0),
+    op === D_SW ? o.sw || 1 : op === D_NEAR ? o.near || 32 : 0]; }
+  if (o.kind === K_SWITCH) return [o.toggle ? 1 : 0, o.sw || 1];
   if (o.kind === K_PLAT) return [o.axis ? 1 : 0, o.wait === undefined ? 30 : o.wait];
   if (o.kind === K_HEALTH) return [o.heal || 1, 0];
   if (o.kind === K_POP) return [o.up || 90, o.hid === undefined ? 60 : o.hid];
@@ -2703,7 +2912,7 @@ function migrate(p) {
   for (const o of p.levels.flatMap(sl => sl.objects)) { if (o.kind === undefined) o.kind = 0; if (o.points === undefined) o.points = 0;
     if (o.speed === undefined) o.speed = 0.5; if (o.range === undefined) o.range = 64; if (o.stomp === undefined) o.stomp = true; if (o.hits === undefined) o.hits = 1;
     if (o.rate === undefined) o.rate = 0; if (o.srange === undefined) o.srange = 96;
-    const D0 = { opens: 0, slide: 0, closes: true, near: 32, sw: 1, axis: 0, wait: 30, heal: 1, up: 90, hid: 60 }; for (const k in D0) if (o[k] === undefined) o[k] = D0[k]; }
+    const D0 = { opens: 0, slide: 0, closes: true, near: 32, sw: 1, axis: 0, wait: 30, heal: 1, up: 90, hid: 60, eseq: -1, espeed: 0, open0: false, toggle: false }; for (const k in D0) if (o[k] === undefined) o[k] = D0[k]; }
   if (!p.music) p.music = { level: -1, win: -1, over: -1 };
   if (!p.events) p.events = {};
   for (const e of EVENTS) if (p.events[e] === undefined) p.events[e] = -1;
@@ -2713,7 +2922,10 @@ function migrate(p) {
 function load(p) {
   if (!p || p.format !== 'sparx-bitmap-editor') throw new Error('Not a SPARX bitmap editor project');
   P = migrate(p); curTile = 0; curImg = 0; curSeq = 0; selTile = Math.min(1, P.tiles.length - 1); undoStack = []; redoStack = [];
+  selObj = -1; adding = false; editSlot = P.cur;
   refresh('all');
+  $('pFrom').innerHTML = '';                          // (the Play tab starts on the new game, from its start)
+  if (playing) { playFromList(); startPlay(); } else { game = null; stopSong(); }
 }
 // Make the drawing areas use the space the window has (on every tab change
 // and window resize). The panels round them keep their sizes.
@@ -2766,12 +2978,12 @@ function main() {
     fit();
   });
   window.addEventListener('resize', fit);
-  $('bNew').onclick = () => {
-    if (!confirm('Start a new project? (Save this one first if you want to keep it.)')) return;
-    clearTimeout(saveTimer);
+  $('bNew').onclick = () => { $('newDlg').style.display = 'flex'; };   // (empty, or a copy of the demo)
+  const newProject = empty => { $('newDlg').style.display = 'none'; clearTimeout(saveTimer);
     try { localStorage.removeItem('sparx-bitmap-editor'); } catch (e) {}       // the kept copy goes too
-    load(sampleProject()); status('New project (nothing kept in this browser yet)');
-  };
+    load(empty ? emptyProject() : sampleProject()); status((empty ? 'New empty game' : 'New copy of the demo') + ' (nothing kept in this browser yet)'); };
+  $('newEmpty').onclick = () => newProject(true); $('newDemo').onclick = () => newProject(false);
+  $('newCancel').onclick = () => { $('newDlg').style.display = 'none'; };
   $('bSave').onclick = () => { const n = checkName() || 'GAME'; download(new Blob([serial()], { type: 'application/json' }), n + '.json'); status('Saved ' + n + '.json'); };
   $('bOpen').onclick = () => $('fOpen').click();
   $('fOpen').onchange = async () => { const f = $('fOpen').files[0]; if (!f) return;
@@ -2810,7 +3022,7 @@ function main() {
     if (tab === 'level' && (e.key === 'Delete' || e.key === 'Backspace') && lsel) { e.preventDefault(); levelRub(); return; }
     if (tab === 'level' && lmode === 'obj' && e.target.tagName !== 'SELECT') {
       if ((e.key === 'Delete' || e.key === 'Backspace') && selObj >= 0) { e.preventDefault(); deleteObj(); return; }
-      if (e.key === 'Escape') { selObj = -1; renderObjSide(); drawLevel(); return; } }
+      if (e.key === 'Escape') { selObj = -1; adding = false; renderObjSide(); drawLevel(); return; } }
     if (e.key === 'Escape') { lsel = null; lhover = null; drawTileEd.unselect(); drawImgEd.unselect(); drawLevel(); drawTileEd(); drawImgEd(); }
     if (playing) { keys[e.code] = true; const c = sparxCode(e.key);
       if (ctl === 'keyboard') { if (c >= 0) { kq.push(c); held.add(c); e.preventDefault(); } }
