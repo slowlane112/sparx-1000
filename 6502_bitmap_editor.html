@@ -89,6 +89,7 @@
   <button data-tab="tiles" class="on">Tiles</button>
   <button data-tab="sprites">Sprites</button>
   <button data-tab="level">Level</button>
+  <button data-tab="screen">Screen</button>
   <button data-tab="settings">Settings</button>
   <button data-tab="sounds">Sounds</button>
   <button data-tab="music">Music</button>
@@ -97,6 +98,7 @@
 
 <!-- ======================= TILES ======================= -->
 <section id="tab-tiles" class="on">
+  <div style="display:flex;flex-direction:column;gap:16px">
   <div class="box">
     <h3>Tiles (<span id="tcount"></span> of 256)</h3>
     <div class="grid" id="tgrid"></div>
@@ -107,12 +109,61 @@
     <div class="row"><button id="tImport" title="a picture (PNG ...) or a .pix file, cut into 8 x 8 tiles">Import tiles...</button></div>
     <p class="note">Tile 0 is what an empty map cell shows. Click a tile to edit it.</p>
   </div>
+  <div class="box" id="animbox" style="width:420px">
+    <h3>Animated tiles <span class="note">water that ripples, lava that bubbles, torches that flicker</span></h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:stretch"><div id="aList" style="display:contents"></div><button id="aNew">+ New animation</button></div>
+    <div style="display:flex;gap:12px;margin-top:10px;align-items:flex-start">
+      <div style="flex:1">
+        <div class="row"><input id="aName" type="text" style="width:150px" title="its name"> <button id="aDel" title="the animation goes; its tiles stay">Delete</button></div>
+        <div class="note" style="margin:6px 0 4px">Its pictures, in order (click one to take it out):</div>
+        <div id="aFrames" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
+        <div class="row" style="margin-top:6px"><button id="aAdd">+ Add the selected tile</button> <button id="aLeft" title="the selected tile earlier">&larr;</button><button id="aRight" title="the selected tile later">&rarr;</button></div>
+      </div>
+      <div><div class="note">How it looks</div><canvas id="aPrev" width="128" height="96" style="background:#000;image-rendering:pixelated;border-radius:4px"></canvas></div>
+    </div>
+    <div class="row"><label style="width:50px">Speed</label><button id="aSlow" title="slower">&minus;</button>
+      <span>a picture every <b id="aSpeed" style="color:#fff"></b> frames (<span id="aSecs"></span> s)</span><button id="aFast" title="faster">+</button></div>
+    <div class="row"><label style="width:50px">Plays</label><button id="aLoop">Round and round 1 2 3 1&hellip;</button><button id="aBounce">Back and forth 1 2 3 2&hellip;</button></div>
+    <p class="note">Paint the level with any of its tiles: every copy changes together, so a whole lake ripples as one. (PLAY puts its first tile in their place and changes that tile's picture, so the game keeps its speed; the first tile's kind counts for all of them.) Up to 8 animations, 8 pictures each.</p>
+  </div>
+  </div>
   <div class="box">
     <h3>Tile <span id="tnum"></span></h3>
     <canvas id="ted" class="px" width="384" height="384"></canvas>
     <div class="row"><label>Kind <select id="tKind"></select></label></div>
   </div>
   <div class="box" id="tools-tiles"></div>
+</section>
+
+<!-- ======================= SCREEN ======================= -->
+<section id="tab-screen">
+  <div class="box">
+    <h3>The top bar <span class="note">what the player sees above the game, as on the SPARX (320 &times; 240, shown 2&times;); click something in it to choose it</span></h3>
+    <canvas id="bPrev" width="640" height="480" style="background:#000;image-rendering:pixelated;cursor:pointer"></canvas>
+    <p class="note" id="bWarn" style="color:#f88"></p>
+    <h3 style="margin-top:10px">What can go in it</h3>
+    <div id="bKinds" style="display:flex;flex-wrap:wrap;gap:6px;max-width:640px"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="box" style="width:360px">
+      <h3>The bar</h3>
+      <div class="row"><label style="width:90px">Height</label><button id="bH1">1 row (8 px)</button><button id="bH2">2 rows (16 px)</button><button id="bH0">None</button></div>
+      <div class="row"><label style="width:90px">Background</label><div id="bBg" style="display:flex;gap:3px;flex-wrap:wrap;width:240px"></div></div>
+      <div class="row"><label style="width:90px">Line under it</label><div id="bLine" style="display:flex;gap:3px;flex-wrap:wrap;width:240px"></div></div>
+      <p class="note">The bar is drawn over the top of the game (it does not move the level down): leave the top rows of your levels clear, or give the bar a see-through background.</p>
+    </div>
+    <div class="box" style="width:360px;border-color:var(--acc)" id="bSel">
+      <h3 style="display:flex;align-items:center">Chosen: <span id="bSelName" style="color:#fff;margin-left:6px"></span><button id="bOff" style="margin-left:auto">Take out</button></h3>
+      <div class="row"><label style="width:90px">Where</label><button data-bplace="0">Left</button><button data-bplace="1">Middle</button><button data-bplace="2">Right</button></div>
+      <div class="row"><label style="width:90px">Order</label><button id="bEarly">&#9664; earlier</button><button id="bLate">later &#9654;</button></div>
+      <div class="row"><label style="width:90px">Shown as</label><span id="bLooks"></span></div>
+      <div class="row"><label style="width:90px">Label</label><input id="bLabel" type="text" maxlength="20" style="width:120px"> <span class="note">empty for none</span></div>
+      <div class="row"><label style="width:90px">Colour</label><div id="bCol" style="display:flex;gap:3px;flex-wrap:wrap;width:240px"></div></div>
+      <div class="row"><label style="width:90px">Picture</label><select id="bIcon"></select></div>
+      <div class="row" id="bIconRow" style="gap:3px"></div>
+      <p class="note">A picture is an 8 &times; 8 tile (Tiles tab), shown in the item's colour. Lives as pictures show the lives still to come; hearts show health (Settings tab), lost ones dark.</p>
+    </div>
+  </div>
 </section>
 
 <!-- ======================= SPRITES ======================= -->
@@ -344,6 +395,37 @@
     </table>
     <p class="note">The body box is the part of the pictures that bumps into solid tiles, from the pictures' top-left corner. Let go of jump early for a lower jump. The start position is set on the Level tab.</p>
   </div>
+  <div class="box" style="max-width:520px">
+    <h3 style="display:flex;align-items:center">Timer <label style="margin-left:auto"><input type="checkbox" id="tOn"> On</label></h3>
+    <p class="note">Each level counts down (on the top bar: Screen tab, Timer). At the goal each second left is counted into the score.</p>
+    <table class="set" id="tLevels"></table>
+    <div class="row"><label style="width:140px">When time runs out</label><select id="tOut"></select></div>
+    <p class="note">In the last 10 seconds the time turns red and a beep sounds each second.</p>
+    <h3 style="display:flex;align-items:center;margin-top:12px">High-score table <label style="margin-left:auto"><input type="checkbox" id="hOn"> On</label></h3>
+    <div class="row"><label style="width:140px">Places</label><select id="hPlaces"><option>5</option><option>8</option><option>10</option></select></div>
+    <div class="row"><label style="width:140px">Saved on the SD card</label><span>as <code id="hFile"></code>, so the scores stay after a reset</span></div>
+    <div class="row"><label style="width:140px">Shown</label><span class="note">after the game ends (a new score: the initials typed with the pad: up / down the letter, left / right, jump for the next), and on the title screen every 8 seconds</span></div>
+    <div class="note" style="margin-top:6px">Starting names and scores:</div>
+    <table class="set" id="hNames"></table>
+  </div>
+  <div class="box" style="max-width:420px">
+    <h3>Two players (whole game)</h3>
+    <p class="note">Tick the ways a second player may join: the title screen then has a menu (1 PLAYER, and those ticked). Pad 1 is player 1 (and the keyboard), pad 2 is player 2.</p>
+    <div class="row"><label><input type="checkbox" id="plTurns"> Taking turns</label> <span class="note">one at a time; a life lost: the other's turn</span></div>
+    <div class="row"><label><input type="checkbox" id="plTog"> Together</label> <span class="note">both on the screen at once</span></div>
+    <div class="row"><label style="width:150px">The menu's first row</label><input type="number" id="plRow" min="0" max="51"> <span class="note">on the title (0-51; rows are 4 pixels, 60 down the screen)</span></div>
+    <table class="set">
+      <tr><td>Player 2 colour shift</td><td><input type="number" id="pl2Shift" min="0" max="15"> <span class="note">so the two never look the same</span></td></tr>
+      <tr><td>Player 2 standing</td><td><select id="pl2Seq0"></select></td></tr>
+      <tr><td>Player 2 walking</td><td><select id="pl2Seq1"></select></td></tr>
+      <tr><td>Player 2 jumping</td><td><select id="pl2Seq2"></select></td></tr>
+      <tr><td>Player 2 falling</td><td><select id="pl2Seq3"></select></td></tr>
+      <tr><td colspan="2" class="note" style="padding-top:8px">Playing together</td></tr>
+      <tr><td colspan="2"><label><input type="checkbox" id="plShared"> The lives shared</label> <span class="note">(else each his own)</span></td></tr>
+      <tr><td colspan="2"><label><input type="checkbox" id="plTeam"> One team score</label> <span class="note">(else each his own)</span></td></tr>
+    </table>
+    <p class="note">Together: the screen follows player 1 (player 2 once player 1 is out); a player who falls behind off the screen is brought to the other. Losing a life sends both back to the start. Player 2 uses the same moves and attack. On the Play tab player 2 is the second USB pad, or I J K L, U (jump), O (fire).</p>
+  </div>
   <div class="box">
     <h3>Keyboard keys (whole game)</h3>
     <p class="note" style="max-width:300px">The keys of the SPARX's keyboard this game reacts to (the pad always works too: D-pad, B A Y X jump, Start, Select). Click a key, then press the one you want; Delete for none. Letters work in either case.</p>
@@ -473,6 +555,7 @@ const WIDTHS = { 40: 12, 64: 8, 80: 13, 128: 9, 160: 14, 256: 10, 320: 15 };
 const LEVEL_BYTES = 0x1F000 - 0x0D000;     // the level lives at $0D000 (bitmap memory)
 const IMAGES = 0x09000, IMAGE_BYTES = 0x4000;
 const MAX_OBJ = 48;
+const DAT_ROOM = 0x7F00 - 0x6800;           // NAME.DAT: $6800-$7EFF (2.11; PLAY.PRG grew to $67FF)
 // The editor's version: shown at the top, saved in projects and exports.
 //   1.0  2026-12-08  tiles, sprites, animations, levels, objects, the player, Play, export for PLAY
 //   1.1  2026-12-08  lives and a goal (falling out of the bottom loses a life), sound effects,
@@ -522,7 +605,11 @@ const MAX_OBJ = 48;
 //   2.9.8 2026-12-14 Music tab, Where they play: every level's song in its own row
 //   2.9.9 2026-12-14 Settings: Level size names (and chooses) the level it is for; the other boxes say (whole game)
 //   2.9.10 2026-12-14 New and Open project: the Play tab starts on the new game (it kept running the old one)
-const VERSION = '2.9.10';
+//   2.10   2026-12-25 Either pad plays: PLAY reads both of the SPARX's SNES ports, and the Play tab takes any USB pad
+//   2.11   2026-12-25 Animated tiles (Tiles tab); a top bar to design (Screen tab); a timer for each level and a high-score
+//                    table saved on the SD card (Settings); two players, taking turns or together (Settings); format 21:
+//                    NAME.DAT at $6800, the extra block at $8B
+const VERSION = '2.11';
 // The keyboard keys a game reacts to: the codes the SPARX's keyboard sends (letters in lower case: either case counts)
 const KEY_ACTIONS = [['left', 'Left'], ['right', 'Right'], ['up', 'Up (climb)'], ['down', 'Down (climb)'], ['jump', 'Jump'],
   ['jump2', 'Jump (another key)'], ['start', 'Start / pause'], ['quit', 'Back to BASIC'], ['fire', 'Fire (sword or gun)']];
@@ -583,6 +670,8 @@ function sampleProject() {
     { px: pic(8, 8, ['66666666', '22222222', '.2....2.', '........', '........', '........', '........', '........']), kind: TK_LEDGE },
     { px: pic(8, 8, ['........', '..7...7.', '.737.737', '37333373', '33333333', '33733333', '33333373', '33333333']), kind: TK_HURT },
     { px: pic(8, 8, ['11111111', '1......1', '1......1', '1...1..1', '1......1', '1......1', '1......1', '11111111']), kind: TK_NONE },
+    { px: pic(8, 8, ['........', '.7...7..', '737.737.', '73333733', '33333333', '33337333', '37333333', '33333333']), kind: TK_HURT },   // (2.11: the lava bubbles)
+    { px: pic(8, 8, ['..7.....', '.737..7.', '73337373', '33333333', '37333333', '33333373', '33373333', '33333333']), kind: TK_HURT },
   ];
   tiles.forEach(t => { if (t.kind === undefined) t.kind = t.solid ? TK_SOLID : TK_NONE; t.solid = t.kind === TK_SOLID; });
   const man = (legs) => pic(16, 24, [
@@ -703,7 +792,7 @@ function sampleProject() {
               { x: 360, y: 220, seq: 18, fx: false, shift: 0, kind: 13, points: 150, range: 24, stomp: true, up: 90, hid: 60 }] });
   const titleTextInit = [{ row: 12, colour: 7, text: 'SPARX DEMO' }, { row: 18, colour: 15, text: 'A GAME MADE WITH THE BITMAP EDITOR' },
     { row: 40, colour: 12, text: 'PRESS JUMP TO START' }];
-  return {
+  return { anims: [{ name: 'Lava', tiles: [7, 9, 10], speed: 12, bounce: true }],
     format: 'sparx-bitmap-editor', version: 1, name: 'DEMO',
     tiles, images,
     seqs: [
@@ -762,7 +851,7 @@ function sampleProject() {
 function emptyProject() {
   const q = sampleProject(), W = 80, H = 30, t = new Array(W * H).fill(0), a = new Array(W * H).fill(0);
   for (let x = 0; x < W; x++) for (let y = 27; y < H; y++) t[y * W + x] = 1;
-  Object.assign(q, { name: 'GAME', tiles: q.tiles.slice(0, 2), images: q.images.slice(0, 3), seqs: q.seqs.slice(0, 3),
+  Object.assign(q, { name: 'GAME', anims: [], tiles: q.tiles.slice(0, 2), images: q.images.slice(0, 3), seqs: q.seqs.slice(0, 3),
     level: { w: W, h: H, scroll: true, tiles: t, attrs: a }, objects: [], goal: null, effects: [], events: {}, songs: [],
     music: { level: -1, win: -1, over: -1, title: -1 }, titleInit: undefined, moreLevels: [], titleTextInit: [] });
   Object.assign(q.player, { x: 16, y: 194, attack: 0, atkSeq: -1, shotSeq: -1, eshotSeq: -1 });
@@ -1001,8 +1090,14 @@ function refreshTiles() {
   P.tiles.forEach((t, i) => {
     const c = document.createElement('canvas'); thumb(c, 8, 8, t.px, 4); c.title = 'tile ' + i + (t.kind ? ' (' + TILE_KINDS[t.kind].split(' (')[0].toLowerCase() + ')' : '');
     if (i === curTile) c.classList.add('sel');
+    const an = animOf(i);                              // (2.11: in an animation: outlined; its first tile marked)
+    if (an >= 0 && i !== curTile) c.style.borderColor = an === curAnim ? '#e050e0' : '#7a5a80';
+    if (an >= 0) c.title += ' - ' + P.anims[an].name + ' picture ' + (P.anims[an].tiles.indexOf(i) + 1) + (P.anims[an].tiles[0] === i ? ' (its first)' : '');
     c.onclick = () => { curTile = i; refreshTiles(); };
-    grid.appendChild(c);
+    if (an >= 0 && P.anims[an].tiles[0] === i) { const w = document.createElement('span'); w.style.cssText = 'position:relative;display:inline-block';
+      const m = document.createElement('span'); m.textContent = '\u25B6'; m.style.cssText = 'position:absolute;right:2px;bottom:2px;font-size:9px;background:#e050e0;color:#fff;border-radius:3px;padding:0 2px;pointer-events:none';
+      w.appendChild(c); w.appendChild(m); grid.appendChild(w); }
+    else grid.appendChild(c);
   });
   $('tKind').innerHTML = TILE_KINDS.map((k, i) => `<option value="${i}">${k}</option>`).join(''); $('tKind').value = P.tiles[curTile].kind || 0;
   drawTileEd();
@@ -1014,8 +1109,11 @@ function tileOps() {
   $('tLeft').onclick = () => moveTile(-1); $('tRight').onclick = () => moveTile(1);
   $('tKind').onchange = () => { snapshot(); const t = P.tiles[curTile]; t.kind = +$('tKind').value; t.solid = t.kind === TK_SOLID; changed('tile'); };
 }
-function renumberTiles(from, d) {            // keep every level pointing at the same tiles
+function renumberTiles(from, d) {            // keep every level (and animation, bar picture) pointing at the same tiles
   syncSlot();
+  const fix = t => d > 0 ? (t >= from ? t + 1 : t) : (t === from ? -1 : t > from ? t - 1 : t);
+  for (const a of P.anims) a.tiles = a.tiles.map(fix).filter(t => t >= 0);
+  for (const k in P.bar.items) { const it = P.bar.items[k]; if (it.icon >= 0) it.icon = fix(it.icon); }
   for (const sl of P.levels) { const t = sl.level.tiles;
     for (let i = 0; i < t.length; i++) {
       if (d > 0 && t[i] >= from) t[i]++;
@@ -1025,6 +1123,8 @@ function renumberTiles(from, d) {            // keep every level pointing at the
 function moveTile(d) {
   const a = curTile, b = curTile + d; if (b < 0 || b >= P.tiles.length) return; snapshot();
   [P.tiles[a], P.tiles[b]] = [P.tiles[b], P.tiles[a]];
+  const sw = t => t === a ? b : t === b ? a : t; for (const x of P.anims) x.tiles = x.tiles.map(sw);
+  for (const k in P.bar.items) { const it = P.bar.items[k]; if (it.icon >= 0) it.icon = sw(it.icon); }
   syncSlot(); for (const sl of P.levels) { const t = sl.level.tiles; for (let i = 0; i < t.length; i++) { if (t[i] === a) t[i] = b; else if (t[i] === b) t[i] = a; } }
   curTile = b; changed('all');
 }
@@ -1704,10 +1804,31 @@ function songEvent(use) { const n = P.music[use]; return n >= 0 && n < P.songs.l
 class Game {
   // from: 'title' (if the game has one), or the level (1, 2 ...) to start at. Moving between levels changes
   // the level being edited (useSlot), as PLAY changes the level it plays.
-  constructor(from = 'title') { this.score = 0; if (from === 'title' && P.titleOn) this.title(); else this.newGame(from === 'title' ? 1 : from); }
-  newGame(slot = 1) { this.lives = P.lives; this.score = 0; this.lifeNext = P.lifeEvery || 0; this.startLevel(slot); }
+  constructor(from = 'title') { this.score = 0; this.coins = 0; this.blink = 0; this.np = 1; this.pmode = 0; this.cur = 0; this.out = [false, false];
+    this.lk = {}; this.ctxKeys = []; this.makeMenu(); this.menuSel = 0;
+    if (from === 'title' && P.titleOn) this.title(); else this.newGame(from === 'title' ? 1 : from); }
+  // 2.11: the title's player menu (0 one player, 1 taking turns, 2 together), from the game's settings
+  makeMenu() { this.menu = [0]; if (P.players.turns) this.menu.push(1); if (P.players.together) this.menu.push(2); }
+  // One player or two (the menu's choice): the swap list of what each player has of his own (as PLAY's ctx_swap)
+  setPlayers() { const m = this.menu[this.menuSel] || 0, pl = P.players; this.pmode = m; this.np = m ? 2 : 1; this.cur = 0; this.out = [false, false]; this.lk = {};
+    this.ctxKeys = m === 1 ? ['score', 'lives', 'slot', 'coins', 'lifeNext', 'lk']
+      : m === 2 ? ['x', 'y', 'vy', 'ground', 'coy', 'left', 'seq', 'step', 'tick', 'jumpWas', 'climb', 'face', 'moving', 'health', 'hurtT', 'atk', 'fireWas', 'ride', 'lk',
+                   ...(pl.shared ? [] : ['lives']), ...(pl.team ? [] : ['score', 'coins', 'lifeNext'])] : [];
+    this.shareSc = !this.ctxKeys.includes('score'); this.shareLv = !this.ctxKeys.includes('lives'); }
+  p2Look() { const pl = P.players, k = ['idle', 'walkSeq', 'jumpSeq', 'fallSeq'], o = { shift: pl.shift };
+    pl.seqs.forEach((v, i) => { if (v >= 0 && P.seqs[v]) o[k[i]] = v; }); return o; }
+  swap() { if (!this.p2) return; for (const k of this.ctxKeys) { const t = this[k]; this[k] = this.p2[k]; this.p2[k] = t; } this.cur ^= 1; }
+  // What the bar shows: player who's (0, 1) value of kind k
+  value(k, who = 0) { const key = { score: 'score', lives: 'lives', level: 'slot', keys: 'keys', health: 'health', coins: 'coins', timer: 'tLeft' }[k];
+    if (k === 'hiscore') return hiTable()[0] ? hiTable()[0].s : 0;
+    if (who !== this.cur && this.p2 && this.ctxKeys.includes(key)) return this.p2[key] || 0;
+    return this[key] || 0; }
+  newGame(slot = 1) { this.setPlayers(); this.lives = P.lives; this.score = 0; this.coins = 0; this.lifeNext = P.lifeEvery || 0; this.slot = slot;
+    this.p2 = null; if (this.np === 2) { this.p2 = {}; for (const k of this.ctxKeys) this.p2[k] = this[k]; this.p2.lk = this.p2Look(); }
+    this.startLevel(slot); }
   startLevel(slot) { useSlot(slot); this.slot = slot; this.redraw = true; this.keys = 0; this.resetObjects(); this.respawn(); }
-  title() { useSlot(0); this.slot = 0; this.redraw = true; this.keys = 0; this.resetObjects(); this.respawn(); this.state = 5; this.jumpWas = true; }
+  title() { this.pmode = 0; this.np = 1; this.p2 = null; this.ctxKeys = []; this.cur = 0; this.lk = {}; this.makeMenu(); this.menuSel = 0; this.tAlt = 0; this.showHi = false;
+    useSlot(0); this.slot = 0; this.redraw = true; this.keys = 0; this.resetObjects(); this.respawn(); this.state = 5; this.jumpWas = true; }
   resetObjects() {
     this.objTicks = P.objects.map(() => ({ step: 0, tick: 0 }));
     this.gone = P.objects.map(() => false);   // collected keys, coins, opened doors
@@ -1726,7 +1847,7 @@ class Game {
     P.objects.forEach((o, i) => { if (o.kind === K_POP) this.gone[i] = true; });   // (hidden at first)
   }
   // the goal: the next level (LEVEL n), or the end (WELL DONE)
-  won(sounds) { if (this.slot < P.levels.length - 1) { this.state = 4; this.timer = NEXT_T; sounds.push('win'); }
+  won(sounds) { this.bonusing = this.tOn; if (this.slot < P.levels.length - 1) { this.state = 4; this.timer = NEXT_T; sounds.push('win'); }
     else { this.state = 3; this.timer = WON_T; sounds.push('win', songEvent('win')); }
     if (P.lifeWin) this.oneUp(sounds); }
   // One more life (9 at most)
@@ -1788,8 +1909,52 @@ class Game {
   loseLife(sounds) {
     if (!this.cheat) this.lives--;                 // (testing: lives do not run out)
     if (this.lives > 0) { this.state = 1; this.timer = LOST_T; sounds.push('lose'); }
+    else if (this.np === 2 && this.otherIn()) { this.out[this.cur] = true; this.state = 1; this.timer = LOST_T * 2; this.lostMsg = 'GAME OVER'; sounds.push('over'); }
     else { this.state = 2; this.timer = OVER_T; sounds.push('over', songEvent('over')); }
   }
+  // Two players: is the other still in the game?
+  otherIn() { const o = this.cur ^ 1; if (this.out[o]) return false; return (this.shareLv ? this.lives : this.p2.lives) > 0; }
+  // Taking turns, after a life lost: the other player's turn, from the start of his level (PLAYER n)
+  turnNext(sounds) { if (this.pmode !== 1 || !this.otherIn()) return false;
+    this.swap(); this.startLevel(this.slot); sounds.push(songEvent('level')); this.state = 6; this.timer = 90; return true; }
+  // The timer: a second every 60 frames of play; the last 10 beep; at 0: time up
+  timerTick(sounds) { if (!this.tOn || this.tLeft <= 0) return; if (++this.tFr < 60) return; this.tFr = 0; this.tLeft--;
+    if (this.tLeft > 10) return; sounds.push('beep'); if (this.tLeft) return;
+    const o = P.timer.out || 0; if (o === 2) return; if (o === 1 && !this.cheat) this.lives = 1; this.loseLife(sounds); }
+  // At the goal: a second left a frame into the score (the message waits)
+  bonusStep(sounds) { if (!this.bonusing) return false; if (this.tLeft <= 0) { this.bonusing = false; return false; }
+    this.tLeft--; this.addPoints(this.tPts, sounds); const s = this.tLeft % 60; if ((((s / 10 | 0) << 4) | s % 10) % 4 === 0) sounds.push('tick'); return true; }
+  // The end of a game: each player's score into the table (the initials typed in), then the title
+  hiBegin(sounds) { this.hiP = 0; this.hiNext(sounds); }
+  hiNext(sounds) {
+    if (P.hi.on) while (this.hiP < this.np) { if (this.hiP !== this.cur) this.swap();
+      const T = hiTable(), r = this.score > 0 ? T.findIndex(e => this.score > e.s) : -1;
+      if (r >= 0) { T.splice(r, 0, { n: 'A  ', s: this.score }); T.length = P.hi.places; this.hiRow = r; this.hiPos = 0; this.hiWas = 255; this.state = 7; sounds.push('nosong'); return; }
+      this.hiP++; }
+    if (this.np === 2 && this.cur) this.swap();
+    if (P.titleOn) { this.title(); sounds.push(songEvent('title')); } else { this.newGame(1); sounds.push(songEvent('level')); }
+  }
+  // The initials: up / down the letter, left / right move, jump or Start the next; the third: kept, the table shown
+  hiEntry(inp) { const b = (inp.up ? 16 : 0) | (inp.down ? 8 : 0) | (inp.left ? 4 : 0) | (inp.right ? 2 : 0) | (inp.jump || inp.startNew ? 1 : 0);
+    const nw = (b ^ this.hiWas) & b; this.hiWas = b; if (!nw) return;
+    const T = hiTable(), e = T[this.hiRow], set = (i, c) => { e.n = e.n.slice(0, i) + c + e.n.slice(i + 1); };
+    if (nw & 16) set(this.hiPos, hiLetter(e.n[this.hiPos], 1));
+    else if (nw & 8) set(this.hiPos, hiLetter(e.n[this.hiPos], -1));
+    else if (nw & 4) { if (this.hiPos) this.hiPos--; }
+    else if (this.hiPos === 2) { this.hiPos = 3; this.state = 8; this.timer = 180; }
+    else { this.hiPos++; if (e.n[this.hiPos] === ' ') set(this.hiPos, e.n[this.hiPos - 1]); } }
+  // The title: up / down choose in the player menu; the high scores every 8 seconds
+  menuStep(inp) { if (this.menu.length < 2) return; const b = (inp.up ? 2 : 0) | (inp.down ? 1 : 0), nw = (b ^ (this.menuWas || 0)) & b; this.menuWas = b;
+    if (nw & 1) this.menuSel = Math.min(this.menu.length - 1, this.menuSel + 1); else if (nw & 2) this.menuSel = Math.max(0, this.menuSel - 1); }
+  titleAlt() { if (!P.hi.on) return; if (++this.tAlt >= 480) { this.tAlt = 0; this.showHi = !this.showHi; } }
+  // Together: player 2 at the start too (12 pixels to the right); after moving, one off the screen joins the other
+  p2Respawn() { if (this.pmode !== 2) return; this.swap(); this.playerReset(); this.x += 12 * 256; this.swap(); }
+  offScreen() { const b = this.body(), c = this.cam; return b.x + b.w - 1 < c.x || b.x >= c.x + 320 || b.y + b.h - 1 < c.y || b.y >= c.y + 240; }
+  p2Keep() { if (this.pmode !== 2 || this.out[0] || this.out[1]) return; this.swap(); const off = this.offScreen(); this.swap();
+    if (off) { const x = this.x, y = this.y; this.swap(); this.x = x; this.y = y; this.vy = 0; this.swap(); } }
+  // fn for player 1, then (together, still playing, in) for player 2 with his own swapped in
+  each(fn) { if (this.pmode !== 2) { fn(0); return; } if (!this.out[0]) fn(0);
+    if (!this.state && !this.out[1]) { this.swap(); fn(1); this.swap(); } }
   // A hit on enemy i: one hit fewer; the last beats it (gone, its points), else it flashes (harmless) a while
   hit(i, sounds) {
     if (--this.hp[i] <= 0) { this.gone[i] = true; this.addPoints(P.objects[i].points, sounds); sounds.push('beat'); }
@@ -1800,9 +1965,9 @@ class Game {
   // Fighting back: a new press of fire starts an attack (not while one lasts; a gun: with a shot free);
   // the sword hits in front of him while it lasts; the shots fly, ending at the screen's edge, a solid tile
   // (where their middle is) or an enemy (hit, if it can be)
-  attack(inp, sounds) {
+  attackInv() { this.inv = this.inv.map(v => v > 0 ? v - 1 : 0); }
+  attackMe(inp, sounds) {
     const p = P.player, td = curType();
-    this.inv = this.inv.map(v => v > 0 ? v - 1 : 0);
     const f = !!inp.fire, press = f && !this.fireWas; this.fireWas = f;
     if (this.atk > 0) this.atk--;
     if (p.attack && press && this.atk === 0) {
@@ -1820,6 +1985,10 @@ class Game {
       P.objects.forEach((o, i) => { if (this.hittable(i, a)) this.hit(i, sounds);
         else if (o.kind === K_SWITCH && (o.toggle || !this.flip[i]) && this.vis[i] && overlap(a, this.hitBox(i))) this.trySwitch(i, sounds); });
     }
+  }
+  // The shots fly (both players': they share the two)
+  moveShots(sounds) {
+    const p = P.player;
     for (let k = 0; k < 2; k++) { const sh = this.shots[k]; if (!sh) continue;
       sh.x += sh.dx * p.shotSpeed; sh.y += sh.dy * p.shotSpeed;
       if (sh.x + sh.w <= this.cam.x || sh.x >= this.cam.x + 320 || sh.y + sh.h <= this.cam.y || sh.y >= this.cam.y + 240
@@ -1938,6 +2107,16 @@ class Game {
   addPoints(n, sounds) { this.score = Math.min(999999, this.score + n);
     if (this.lifeNext > 0) while (Math.floor(this.score / 1000) >= this.lifeNext) { this.lifeNext += P.lifeEvery; if (this.lives < 9) this.lives++; if (sounds) sounds.push('life'); } }
   respawn() {
+    this.playerReset(); this.lostMsg = '';
+    this.state = 0; this.timer = 0;                // 0 playing, 1 a life lost, 2 game over, 3 won, 4 next level, 5 title
+    const sl = P.levels[this.slot] || {}; this.tLeft = P.timer.on && this.slot ? clamp(sl.time || 0, 0, 599) : 0; this.tOn = this.tLeft > 0; this.tFr = 0;
+    this.tPts = sl.bonus || 0; this.bonusing = false;
+    { const c = startCamera(), x = this.x >> 8, y = this.y >> 8; this.dz = widenDz(c, x, y); this.cam = followCamera(c, x, y, P.level, this.dz); }
+    this.p2Respawn();
+    this.seen();
+  }
+  // 6 PLAYER n, 7 the initials, 8 the table after them
+  playerReset() {
     const p = P.player;
     this.x = p.x * 256; this.y = p.y * 256; this.vy = 0; this.ground = false; this.coy = 0; this.left = false;
     this.seq = -1; this.step = 0; this.tick = 0; this.jumpWas = false; this.climb = false; this.face = 0;
@@ -1945,34 +2124,49 @@ class Game {
     this.atk = 0; this.fireWas = false; this.shots = [null, null];   // attacking (frames left), fire held, the shots
     this.eshots = new Array(MAX_ESHOTS).fill(null);                 // the enemies' shots
     this.ride = -1;                              // the platform he stands on (top-down: the raft he is on), or -1
-    this.state = 0; this.timer = 0;                // 0 playing, 1 a life lost, 2 game over, 3 won, 4 next level, 5 title
-    { const c = startCamera(), x = this.x >> 8, y = this.y >> 8; this.dz = widenDz(c, x, y); this.cam = followCamera(c, x, y, P.level, this.dz); }
-    this.seen();
   }
-  frame(inp) {                                     // inp: { left, right, jump }; returns the sounds to play
-    const p = P.player, L = P.level, sounds = [];
+  // inp: { left, right, jump ... } (inp2: player 2's, playing together); returns the sounds to play
+  frame(inp, inp2 = {}) {
+    const sounds = []; this.blink++;
     if (this.state === 5) {                        // the title: waits for a new press of jump
-      this.stepObjects();
+      this.stepObjects(); this.menuStep(inp); this.titleAlt();
       const j = !!inp.jump;
       if (j && !this.jumpWas) { this.newGame(1); this.jumpWas = true; sounds.push(songEvent('level')); }
       else this.jumpWas = j;
       this.seen();
       return sounds;
     }
+    if (this.state === 7) { this.stepObjects(); this.hiEntry(inp); this.seen(); return sounds; }
     if (this.state) {
       this.stepObjects();
+      if ((this.state === 3 || this.state === 4) && this.bonusStep(sounds)) { this.seen(); return sounds; }
       if (--this.timer === 0) {
-        if (this.state === 1) this.respawn();
+        if (this.state === 1) { if (!this.turnNext(sounds)) this.respawn(); }
         else if (this.state === 4) { this.startLevel(this.slot + 1); sounds.push(songEvent('level')); }
-        else if (P.titleOn) { this.title(); sounds.push(songEvent('title')); }
-        else { this.newGame(1); sounds.push(songEvent('level')); }
+        else if (this.state === 6) this.state = 0;
+        else if (this.state === 8) { this.hiP++; this.hiNext(sounds); }
+        else this.hiBegin(sounds);
       }
       this.seen();
       return sounds;
     }
     { const t = this.swLast; this.swLast = this.swNow; this.swNow = t.fill(false); }   // (switches: last frame's touches)
     this.movePlatforms();
-    if (curType()) return this.frameTopDown(inp, sounds);
+    const vxs = [0, 0], ins = [inp, inp2];
+    this.each(n => { vxs[n] = curType() ? this.frameTopDown(ins[n], sounds) : this.moveMe(ins[n], sounds); this.afterMove(ins[n], sounds); });
+    if (!this.state) { this.attackInv(); this.each(n => this.attackMe(ins[n], sounds)); this.moveShots(sounds);
+      this.moveEnemies(); this.popUps(sounds); this.enemyShots(sounds); this.doors(sounds); this.timerTick(sounds); }
+    if (this.pmode === 2 && this.out[0]) { this.swap(); this.camera(); this.swap(); } else this.camera();
+    this.p2Keep();
+    this.each(n => this.animateMe(ins[n], vxs[n]));
+    this.stepObjects();
+    this.seen();
+    return sounds;
+  }
+  camera() { narrowDz(this.dz, this.cam, this.x >> 8, this.y >> 8); this.cam = followCamera(this.cam, this.x >> 8, this.y >> 8, P.level, this.dz); }
+  // A step of a platform level for the player: walking, jumping, climbing; returns his sideways speed
+  moveMe(inp, sounds) {
+    const p = P.player;
     const walk = fx8(p.walk), jump = fx8(p.jump), grav = fx8(p.gravity), maxf = fx8(p.fall), climbS = fx8(p.climb);
     let vx = inp.left && !inp.right ? -walk : inp.right && !inp.left ? walk : 0;
     if (vx < 0) this.left = true; else if (vx > 0) this.left = false;
@@ -2026,7 +2220,7 @@ class Game {
     if (this.ground && !wasGround && !this.climb) sounds.push('land');
     this.coy = this.ground ? COYOTE : Math.max(0, this.coy - 1);   // (a jump still works for a few frames after walking off an edge)
     if (this.climb) { const L1 = lad(); if (!L1.on && !(L1.under && inp.down)) this.climb = false; }   // off the ladder
-    return this.after(inp, sounds, vx);
+    return vx;
   }
   // A step of a top-down level: up, down, left, right (and the diagonals, with 8 directions); solid tiles and locked
   // doors stop him from every side
@@ -2052,10 +2246,10 @@ class Game {
     { const b = this.body(), cx = b.x + (b.w >> 1), cy = b.y + (b.h >> 1); this.ride = -1;   // on a raft: his middle in one
       for (let i = 0; i < P.objects.length; i++) { if (P.objects[i].kind !== K_PLAT || !this.vis[i]) continue; const q = this.box(i);
         if (cx >= q.x && cx < q.x + q.w && cy >= q.y && cy < q.y + q.h) { this.ride = i; break; } } }
-    return this.after(inp, sounds, mx);
+    return mx;
   }
-  // After he has moved: the goal, tiles that hurt, the objects, the enemies, his animation, the screen
-  after(inp, sounds, vx) {
+  // After he has moved: the goal, tiles that hurt, the objects he touches
+  afterMove(inp, sounds) {
     const p = P.player, L = P.level, jump = fx8(p.jump), td = curType();
     // out of the bottom, or at the goal
     const bx = (this.x >> 8) + p.hx, by = (this.y >> 8) + p.hy, q = P.goal;
@@ -2071,7 +2265,7 @@ class Game {
         const o = P.objects[i], b2 = this.hitBox(i); if (!o.kind || o.kind === K_DOOR || !this.vis[i] || !overlap(b, b2)) continue;
         if (isEnemy(o) && this.inv[i]) continue;    // (just hit: harmless while it flashes)
         if (o.kind === K_SWITCH) this.trySwitch(i, sounds);
-        else if (o.kind === 1) { this.gone[i] = true; this.addPoints(o.points, sounds); sounds.push('collect'); }
+        else if (o.kind === 1) { this.gone[i] = true; this.coins++; this.addPoints(o.points, sounds); sounds.push('collect'); }
         else if (o.kind === 3) { this.gone[i] = true; this.keys++; this.addPoints(o.points, sounds); sounds.push('key'); }
         else if (isEnemy(o) && o.stomp && !td && by + p.hh - 1 < b2.y + (b2.h >> 1)) {
           // his feet higher than its middle (going up or down): a hit (its last: beaten), and he bounces (higher with jump held)
@@ -2084,8 +2278,10 @@ class Game {
         else if (o.kind === 5) { this.addPoints(o.points, sounds); this.won(sounds); break; }
       }
     } }
-    if (!this.state) { this.attack(inp, sounds); this.moveEnemies(); this.popUps(sounds); this.enemyShots(sounds); this.doors(sounds); }
-    // which animation
+  }
+  // His animation (each player's: his own looks, lk)
+  animateMe(inp, vx) {
+    const p = Object.assign({}, P.player, this.lk), td = curType();
     let s;
     const pick = (a, b) => a >= 0 ? a : b >= 0 ? b : p.idle;
     const atkAnim = this.atk > 0 && p.attack && p.atkSeq >= 0;
@@ -2098,11 +2294,6 @@ class Game {
     else s = p.fallSeq >= 0 ? p.fallSeq : p.jumpSeq >= 0 ? p.jumpSeq : p.idle;
     if (s !== this.seq) { this.seq = s; this.step = 0; this.tick = 0; }
     else if (atkAnim || td || !this.climb || this.vy || vx) advance(this, P.seqs[s]);   // (on a ladder: only while moving)
-    this.stepObjects();
-    narrowDz(this.dz, this.cam, this.x >> 8, this.y >> 8);
-    this.cam = followCamera(this.cam, this.x >> 8, this.y >> 8, P.level, this.dz);
-    this.seen();
-    return sounds;
   }
 }
 function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
@@ -2117,12 +2308,20 @@ function advance(st, s) {
 // Play tab
 // ===================================================================
 let game = null, keys = {}, playing = false;
-// The first USB pad, as the SPARX's SNES pad: the D-pad (buttons 12-15 on a standard pad; the first two axes,
-// or the hat switch some pads report on axis 9) and the four face buttons (0-3: B, A, Y, X on a standard pad;
-// other pads number them differently, so any of them counts). text: what is pressed, to see that it works.
-function readPad() {
-  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [], gp = pads[0];
-  if (!gp) return {};
+// The USB pads, as the SPARX's SNES pads (either plays, as PLAY reads both ports): the D-pad (buttons 12-15 on
+// a standard pad; the first two axes, or the hat switch some pads report on axis 9) and the four face buttons
+// (0-3: B, A, Y, X on a standard pad; other pads number them differently, so any of them counts). text: what
+// is pressed, to see that it works.
+function readPad(which = -1) {             // (which: one pad only, 0 or 1: playing together)
+  let pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+  if (which >= 0) pads = pads.slice(which, which + 1);
+  if (!pads.length) return {};
+  const all = pads.map(readOnePad), out = {};
+  for (const p of all) for (const k in p) if (k !== 'text') out[k] = out[k] || p[k];
+  out.text = all.map((p, i) => (all.length > 1 ? `pad ${i + 1}: ` : 'pad: ') + p.text).join('; ');
+  return out;
+}
+function readOnePad(gp) {
   const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed), ax = i => gp.axes[i] || 0;
   let up = b(12) || ax(1) < -0.5, down = b(13) || ax(1) > 0.5, left = b(14) || ax(0) < -0.5, right = b(15) || ax(0) > 0.5;
   const hat = gp.axes.length > 9 ? gp.axes[9] : 9;            // -1 up, then round clockwise in steps of 2/7; 3.3 centred
@@ -2132,15 +2331,21 @@ function readPad() {
   const on = gp.buttons.map((x, i) => x.pressed ? i : -1).filter(i => i >= 0);
   const dirs = [up && 'up', down && 'down', left && 'left', right && 'right'].filter(Boolean);
   return { up, down, left, right, button, bb: b(0), ba: b(1), by: b(2), bx: b(3), l: b(4), r: b(5), select: b(8), start: b(9),
-    text: `pad: ${dirs.join(' ') || '-'}${button ? ', a button' : ''}${on.length ? ' (buttons ' + on.join(', ') + ')' : ''}` };
+    text: `${dirs.join(' ') || '-'}${button ? ', a button' : ''}${on.length ? ' (buttons ' + on.join(', ') + ')' : ''}` };
 }
 // The controls: 'pad' (the keys stand in for the SPARX's SNES pad) or 'keyboard' (as PLAY reads the SPARX's
 // keyboard: only presses come, so each counts as held for a while, as in PLAY's input)
 let nWas = false;
 let ctl = 'pad', kq = [], kt = { l: 0, r: 0, u: 0, d: 0, j: 0, f: 0 }, startWas = false, paused = false;
 const held = new Set(), clickPad = new Set(), clickKeys = new Set();   // keyboard keys down; parts held with the mouse
+// Player 2 playing together: the second USB pad, or I J K L, U (jump), O (fire)
+function readInputs2() {
+  const pad = readPad(1), k = keys, att = !!P.player.attack;
+  return { left: k.KeyJ || pad.left, right: k.KeyL || pad.right, up: k.KeyI || pad.up, down: k.KeyK || pad.down,
+    jump: k.KeyU || pad.bb || pad.ba || (!att && (pad.by || pad.bx)), fire: att && (k.KeyO || pad.by || pad.bx) };
+}
 function readInputs() {
-  const pad = readPad(), k = keys, att = !!P.player.attack;    // (with an attack, Y and X fire; else they jump too)
+  const pad = readPad(game && game.pmode === 2 ? 0 : -1), k = keys, att = !!P.player.attack;    // (with an attack, Y and X fire; else they jump too)
   if (ctl === 'keyboard') {                  // the keys typed, as the SPARX's keyboard sends them; the game's keys act
     for (const n in kt) if (kt[n]) kt[n]--;
     let start = false; const G = P.keys;
@@ -2240,22 +2445,31 @@ function playFrame() {
   let evs = [];
   const n = !!keys.KeyN, nNew = n && !nWas; nWas = n;
   if (nNew && game.cheat && game.state === 0 && !paused) game.won(evs);   // (testing: N, as if at the goal)
+  inp.startNew = stNew;
   if (stNew && game.state === 5) { game.newGame(1); game.jumpWas = true; evs.push(songEvent('level')); }
   else if (stNew && game.state === 0) paused = !paused;
   if (game.state) paused = false;
-  if (!paused) evs = evs.concat(game.frame(inp));
+  if (!paused) evs = evs.concat(game.frame(inp, game.pmode === 2 ? readInputs2() : {}));
   for (const e of evs) {
-    if (e === 'nosong') stopSong(); else if (e.startsWith('song')) playSong(P.songs[+e.slice(4)]); else playEffect(P.events[e]);
+    if (e === 'nosong') stopSong(); else if (e.startsWith('song')) playSong(P.songs[+e.slice(4)]);
+    else if (e === 'beep') playEffect({ parts: [P_(120, 0, 6)] }); else if (e === 'tick') playEffect({ parts: [P_(200, 0, 2)] });
+    else playEffect(P.events[e]);
   }
   const c = $('pcanvas'), g = c.getContext('2d'), z = c.width / 320, cam = game.cam;
   g.imageSmoothingEnabled = false; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   g.drawImage(lvl, cam.x, cam.y, 320, 240, 0, 0, 320 * z, 240 * z);
+  if (P.anims.length) {                                       // animated tiles: each in view as its picture now
+    const L = P.level, n = game.blink, c0 = cam.x >> 3, r0 = cam.y >> 3;
+    for (let r = r0; r <= r0 + 30 && r < L.h; r++) for (let c = c0; c <= c0 + 40 && c < L.w; c++) { const t = L.tiles[r * L.w + c];
+      if (animOf(t) < 0) continue; g.drawImage(tileBitmap(animTile(t, n), L.attrs[r * L.w + c]), (c * 8 - cam.x) * z, (r * 8 - cam.y) * z, 8 * z, 8 * z); } }
   P.objects.forEach((o, i) => { const s = P.seqs[o.seq]; if (!s || !s.frames.length || game.gone[i]) return;
     const b = imgBitmap(s.frames[game.objTicks[i].step], game.inv[i] & 4 ? o.shift ^ 8 : o.shift, moves(o) ? game.dir[i] < 0 : o.fx);   // (flashing: other colours)
     if (b) g.drawImage(b, ((game.ox[i] >> 8) - cam.x) * z, ((game.oy[i] >> 8) - cam.y) * z, b.width * z, b.height * z); });
-  const s = game.state !== 5 && P.seqs[game.seq];
-  if (s && s.frames.length) { const b = imgBitmap(s.frames[game.step], game.hurtT & 4 ? P.player.shift ^ 8 : P.player.shift, game.left && P.player.flip);   // (just hurt: flashing)
-    if (b) g.drawImage(b, ((game.x >> 8) - cam.x) * z, ((game.y >> 8) - cam.y) * z, b.width * z, b.height * z); }
+  const me = () => { const s = game.state !== 5 && P.seqs[game.seq], sh = game.lk.shift !== undefined ? game.lk.shift : P.player.shift;
+    if (s && s.frames.length) { const b = imgBitmap(s.frames[game.step], game.hurtT & 4 ? sh ^ 8 : sh, game.left && P.player.flip);   // (just hurt: flashing)
+      if (b) g.drawImage(b, ((game.x >> 8) - cam.x) * z, ((game.y >> 8) - cam.y) * z, b.width * z, b.height * z); } };
+  if (!(game.pmode === 2 && game.out[0])) me();
+  if (game.pmode === 2 && !game.out[1] && game.state !== 5) { game.swap(); me(); game.swap(); }   // player 2, playing together
   if (game.shots && game.state !== 5) for (const sh of game.shots) if (sh) {   // the shots: their animation's first picture
     const b = imgBitmap(seqFirst(P.player.shotSeq), P.player.shift, sh.dx < 0); if (b) g.drawImage(b, (sh.x - cam.x) * z, (sh.y - cam.y) * z, b.width * z, b.height * z); }
   if (game.eshots && game.state !== 5) for (const sh of game.eshots) if (sh) {   // the enemies' shots
@@ -2263,11 +2477,11 @@ function playFrame() {
   // the text layer: lives, and the messages (as PLAY shows them)
   const txt = (t, col, row, colr) => { g.font = `bold ${4 * z * 1.1}px monospace`; g.fillStyle = colr; g.textBaseline = 'top';
     for (let i = 0; i < t.length; i++) g.fillText(t[i], (col + i) * 4 * z, row * 4 * z); };
-  if (game.state === 5) titleText(g, z);                      // the title: its text and the last score
-  else { txt('LIVES ' + (game.cheat ? '*' : game.lives), 1, 1, '#fff'); txt('KEYS ' + game.keys, 70, 1, '#fff');
-    if ((P.health || 1) > 1) txt('HEALTH ' + game.health, 12, 1, '#fff'); }
-  txt('SCORE ' + String(game.score).padStart(6, '0'), 33, 1, '#fff');
-  const msg = paused ? 'PAUSED' : { 1: '', 2: 'GAME OVER', 3: 'WELL DONE', 4: 'LEVEL ' + (game.slot + 1) }[game.state];
+  if (game.state === 5 && game.showHi) drawHiTable(g, z, game);   // the title: its text, the last score, the player menu
+  else if (game.state === 5) { titleText(g, z); txt('SCORE ' + String(game.score).padStart(6, '0'), 33, 1, '#fff'); drawMenu(g, z, game); }
+  else if (game.state >= 7) drawHiTable(g, z, game);          // a new high score: the initials, then the table
+  else drawBar(g, z, game);                                   // the top bar (Screen tab)
+  const msg = paused ? 'PAUSED' : { 1: game.lostMsg || '', 2: 'GAME OVER', 3: 'WELL DONE', 4: 'LEVEL ' + (game.slot + 1), 6: 'PLAYER ' + (game.cur + 1) }[game.state];
   if (msg) txt(msg, 40 - (msg.length >> 1), 28, '#ff0');
   if (game.redraw) { game.redraw = false; levelCanvas(); }
   $('pinfo').textContent = `x ${game.x >> 8}, y ${game.y >> 8}${game.ground ? ', on the ground' : ''}` + (pad.text ? ' | ' + pad.text : '');
@@ -2668,12 +2882,12 @@ function buildExport() {
   if (off > LEVEL_BYTES) throw new Error('The levels and the title screen come to ' + off + ' bytes; the card has room for ' + LEVEL_BYTES + '.');
   const level = new Uint8Array(off);
   for (const k of order) { const M = LV[k].level, o = mapAt[k] - 0x0D000;
-    for (let i = 0; i < M.w * M.h; i++) { level[o + i * 2] = M.tiles[i]; level[o + i * 2 + 1] = M.attrs[i]; } }
+    for (let i = 0; i < M.w * M.h; i++) { level[o + i * 2] = animMapTile(M.tiles[i]); level[o + i * 2 + 1] = M.attrs[i]; } }   // (2.11: an animation's tiles as its first)
   const level1 = level.slice(0, L.w * L.h * 2);
   // the settings (loaded at $4000)
-  const BASE = 0x5800, d = [];                            // (NAME.DAT loads at $5800, after PLAY.PRG)
+  const BASE = 0x6800, d = [];                            // (NAME.DAT loads at $6800, after PLAY.PRG; $5800 before 2.11)
   const b8 = v => d.push(v & 255), b16 = v => { d.push(v & 255, (v >> 8) & 255); };
-  d.push(83, 80, 88, 20);                                  // "SPX" 18 (the format: 1 editor 1.0, 2 1.1, 3 1.2, 4 1.3, 5 1.4, 6 1.5, 7 1.6, 8 1.7, 9 1.8, 10 1.9, 11 2.0, 12 2.1, 13 2.2, 14 2.3, 15 2.4, 16 2.5, 17 2.6, 18 2.7, 19 2.8.1, 20 2.9)
+  d.push(83, 80, 88, 21);                                  // "SPX" 21 (the format: 1 editor 1.0, 2 1.1, 3 1.2, 4 1.3, 5 1.4, 6 1.5, 7 1.6, 8 1.7, 9 1.8, 10 1.9, 11 2.0, 12 2.1, 13 2.2, 14 2.3, 15 2.4, 16 2.5, 17 2.6, 18 2.7, 19 2.8.1, 20 2.9, 21 2.11)
   // (the fields of one level: level 1's here; PLAY copies each level's record over them)
   b16(L.w); b16(L.h); b8(WIDTHS[L.w]); b8(L.scroll ? 1 : 0);
   const dz = P.deadzone; b16(dz.x0); b16(dz.x1); b16(dz.y0); b16(dz.y1);
@@ -2712,7 +2926,8 @@ function buildExport() {
   b8(P.lifeWin ? 1 : 0); b8(P.lifeEvery || 0); b8(P.health || 1);   // $85-$87: a life for a level, a life every n thousand points, health
   ev('pop');                                              // $88: effect: an enemy popping up
   const areaAt = d.length; b16(0);                        // $89: the address of the animations' drawn areas
-  while (d.length < 0x90) b8(0);                          // ($8B-$8F: spare)
+  const extAt = d.length; b16(0);                         // $8B: the address of the extra block (2.11)
+  while (d.length < 0x90) b8(0);                          // ($8D-$8F: spare)
   const here = () => BASE + d.length;
   const setPtr = (k, v) => { d[ptrAt + k * 2] = v & 255; d[ptrAt + k * 2 + 1] = v >> 8; };
   setPtr(0, here());
@@ -2767,7 +2982,8 @@ function buildExport() {
   // songs: as snd_music takes them: the two voices' list addresses, then the lists of (note, ticks)
   table(songAt, P.songs, song => { const h = d.length; b16(0); b16(0);
     songLists(song).forEach((list, v) => { const a = here(); d[h + v * 2] = a & 255; d[h + v * 2 + 1] = a >> 8; list.forEach(b8); }); });
-  if (d.length > 0x2700) throw new Error('The settings, animations, objects, sounds and songs come to ' + d.length + ' bytes; PLAY.PRG has room for 9984.');
+  { const a = here(); d[extAt] = a & 255; d[extAt + 1] = a >> 8; } extBlock(d, b8, b16, here);   // animated tiles, the bar, the timer, high scores, two players
+  if (d.length > DAT_ROOM) throw new Error('The settings, animations, objects, sounds and songs come to ' + d.length + ' bytes; PLAY.PRG has room for ' + DAT_ROOM + '.');
   const dat = new Uint8Array(d.length + 2); dat[0] = BASE & 255; dat[1] = BASE >> 8; dat.set(d, 2);
   return { name, tiles, sprites, level, level1, dat, addr };
 }
@@ -2867,6 +3083,331 @@ function titleText(g, s, ox = 0, oy = 0) {
   for (const t of P.titleText) { if (!t.text) continue; const col = 40 - (t.text.length >> 1); g.fillStyle = CSS[t.colour] || '#fff';
     for (let i = 0; i < t.text.length; i++) g.fillText(t.text[i], ox + (col + i) * 4 * s, oy + t.row * 4 * s); }
 }
+// ===================================================================
+// 2.11: animated tiles, the top bar, the timer and high scores, two players
+// (PLAY: programs/play/extra.s reads the extra block made by extBlock)
+// ===================================================================
+const MAX_ANIMS = 8, MAX_ANIM_PICS = 8;
+const BAR_KINDS = [['score', 'Score', '6 digits'], ['lives', 'Lives', 'pictures or a number'], ['level', 'Level', 'its number or name'],
+  ['keys', 'Keys held', 'pictures or a number'], ['health', 'Health', 'hearts or a number'], ['coins', 'Coins', 'things collected'],
+  ['timer', 'Timer', 'counts down (Settings tab)'], ['hiscore', 'High score', 'the best so far'], ['score2', 'Player 2 score', 'a game for two'],
+  ['lives2', 'Player 2 lives', 'a game for two']];
+const BAR_LOOKS = { score: ['number'], lives: ['pictures', 'number'], level: ['number', 'name'], keys: ['number', 'pictures'], health: ['number', 'hearts'],
+  coins: ['number'], timer: ['number'], hiscore: ['number'], score2: ['number'], lives2: ['pictures', 'number'] };
+const MAX_ICONS = 5;           // pictures shown at most (lives, keys)
+const HI_NAMES = [['SPX', 10000], ['ACE', 8000], ['BEN', 6000], ['JOY', 5000], ['ZAP', 4000], ['KIT', 3000], ['MAX', 2000], ['DOT', 1000], ['RAY', 800], ['SUE', 500]];
+const TIME_OUTS = ['Lose a life', 'Game over', 'Just shows 0:00'];
+function defaultBar() {
+  const it = (on, place, order, label, look = 0) => ({ on, place, order, look, label, col: 15, icon: -1 });
+  return { h: 1, bg: 0, line: -1, items: {
+    lives: it(true, 0, 0, 'LIVES ', 1), health: it(true, 0, 1, 'HEALTH '), level: it(false, 0, 2, 'LEVEL '),
+    score: it(true, 1, 0, 'SCORE '), timer: it(false, 1, 1, 'TIME '), hiscore: it(false, 1, 2, 'HI '),
+    keys: it(true, 2, 0, 'KEYS '), coins: it(false, 2, 1, ''), score2: it(false, 2, 2, 'P2 '), lives2: it(false, 2, 3, 'P2 ', 1) } };
+}
+function migrate211(p) {
+  if (!p.anims) p.anims = [];
+  if (!p.bar) { p.bar = defaultBar(); p.bar.items.lives.look = 0; }       // (before 2.11: LIVES n, as PLAY showed it)
+  const d = defaultBar(); for (const k in d.items) if (!p.bar.items[k]) p.bar.items[k] = d.items[k];
+  if (!p.timer) p.timer = { on: false, out: 0 };
+  if (!p.hi) p.hi = { on: false, places: 8, names: HI_NAMES.map(([n, s]) => ({ n, s })) };
+  if (!p.players) p.players = { turns: false, together: false, shift: 3, seqs: [-1, -1, -1, -1], shared: false, team: false };
+  if (p.players.menuRow === undefined) p.players.menuRow = 26;
+  for (const sl of p.levels) { if (sl.time === undefined) sl.time = 120; if (sl.bonus === undefined) sl.bonus = 10; }
+}
+
+// ---- animated tiles ----
+// Each: { name, tiles: [tile numbers], speed (frames a picture), bounce }. The level may use any of its tiles; PLAY
+// shows them all as its first tile (the export puts the first one in the level), whose picture changes.
+function animOf(t) { return P.anims.findIndex(a => a.tiles.includes(t)); }
+function animFrame(a, n) {                  // the picture number in a.tiles at frame n (frames from the start)
+  const c = a.tiles.length; if (c < 2) return 0;
+  const per = a.bounce ? 2 * c - 2 : c, s = Math.floor(n / Math.max(1, a.speed)) % per;
+  return s < c ? s : per - s;
+}
+// The tile shown for tile t at frame n (t itself if it is in no animation)
+function animTile(t, n) { const i = animOf(t); if (i < 0) return t; const a = P.anims[i]; return a.tiles[animFrame(a, n)]; }
+function animMapTile(t) { const i = animOf(t); return i < 0 ? t : P.anims[i].tiles[0]; }
+
+// ---- the top bar ----
+// Its items laid out on layer 1's 80 columns: left from column 1, right ending at column 76, the middle round column
+// 39, 4 apart; the text on row 1 (a 1-row bar) or 2 (2 rows), pictures 2 x 2 cells ending on that row.
+// An item's look; pictures with no picture chosen are shown as a number
+function barLook(k, it) { const lk = (BAR_LOOKS[k] || ['number'])[it.look] || 'number';
+  return (lk === 'pictures' || lk === 'hearts') && !(it.icon >= 0 && P.tiles[it.icon]) ? 'number' : lk; }
+function barValueWidth(k, it) {
+  const ic = it.icon >= 0 && P.tiles[it.icon] ? 2 : 0, lk = barLook(k, it);
+  if (k === 'score' || k === 'score2' || k === 'hiscore') return 6 + ic;
+  if (k === 'lives' || k === 'lives2') return lk === 'pictures' ? 2 * MAX_ICONS : 1 + ic;
+  if (k === 'level') return lk === 'name' ? 12 : 1;
+  if (k === 'keys') return lk === 'pictures' ? 2 * MAX_ICONS : 1 + ic;
+  if (k === 'health') return lk === 'hearts' ? 2 * Math.max(1, P.health || 1) : 1 + ic;
+  if (k === 'coins') return 3 + ic;
+  if (k === 'timer') return 4 + ic;
+  return 1;
+}
+function barShown(k) {                       // (player 2's only in a game for two; health keeps its place, shown only with health)
+  if ((k === 'score2' || k === 'lives2') && !(P.players.turns || P.players.together)) return false;
+  if (k === 'timer' && !P.timer.on) return false;
+  if (k === 'hiscore' && !P.hi.on) return false;
+  return true;
+}
+function barLayout() {
+  const B = P.bar, rows = B.h * 2, out = { rows, bg: B.bg, line: B.line, row: B.h === 2 ? 2 : 1, items: [], overlap: false };
+  if (!B.h) return out;
+  const groups = [[], [], []];
+  BAR_KINDS.forEach(([k]) => { const it = B.items[k]; if (it && it.on && barShown(k)) groups[it.place].push(k); });
+  for (const g of groups) g.sort((a, b) => B.items[a].order - B.items[b].order);
+  const w = k => B.items[k].label.length + barValueWidth(k, B.items[k]);
+  const put = (k, col) => out.items.push({ k, col, w: w(k), it: B.items[k] });
+  let c = 1; for (const k of groups[0]) { put(k, c); c += w(k) + 4; }
+  const mid = groups[1].reduce((s, k) => s + w(k), 0) + 4 * Math.max(0, groups[1].length - 1);
+  c = 39 - (mid >> 1); for (const k of groups[1]) { put(k, c); c += w(k) + 4; }
+  c = 76; for (const k of groups[2].slice().reverse()) { c -= w(k); put(k, c); c -= 4; }
+  const used = new Array(80).fill(false);
+  for (const q of out.items) for (let i = q.col; i < q.col + q.w; i++) { if (i < 0 || i >= 80 || used[i]) out.overlap = true; else used[i] = true; }
+  return out;
+}
+const BAR_KIND_NUM = Object.fromEntries(BAR_KINDS.map(([k], i) => [k, i]));
+// The bar's pictures: each tile used, as 4 font characters (2 x 2 cells of 4 x 4 game pixels; each game pixel 2 x 2
+// of the font's 8 x 8): bit 7 the left
+function barIcons() { const L = barLayout(), icons = [];
+  for (const q of L.items) if (q.it.icon >= 0 && P.tiles[q.it.icon] && !icons.includes(q.it.icon)) icons.push(q.it.icon);
+  return icons.slice(0, 7); }
+function glyphBytes(t) { const px = (P.tiles[t] || P.tiles[0]).px, out = [];
+  for (const [cx, cy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) for (let r = 0; r < 8; r++) { let v = 0;
+    for (let b = 0; b < 8; b++) if (px[(cy * 4 + (r >> 1)) * 8 + cx * 4 + (b >> 1)]) v |= 0x80 >> b; out.push(v); }
+  return out; }
+function bcd(n, bytes) { const out = []; n = Math.max(0, Math.floor(n));
+  for (let i = 0; i < bytes; i++) { const d = n % 100; n = Math.floor(n / 100); out.push(((d / 10 | 0) << 4) | d % 10); } return out; }
+
+// The extra block (D_EXT), at the end of NAME.DAT: b8 / b16 write, here() is its address now, at(k, v) puts an
+// address at offset k of the block
+function extBlock(d, b8, b16, here) {
+  const base = d.length, LV = P.levels, B = P.bar, sq = v => v >= 0 && v < P.seqs.length ? v : 255;
+  for (let i = 0; i < 30; i++) b8(0);
+  const set = (k, v) => { d[base + k] = v & 255; }, ptr = k => { const a = here(); d[base + k] = a & 255; d[base + k + 1] = a >> 8; };
+  // animated tiles: speed, back and forth, count, the first tile, the pictures (32 bytes each)
+  const an = P.anims.filter(a => a.tiles.length).slice(0, MAX_ANIMS);
+  set(0, an.length); ptr(1);
+  for (const a of an) { const t = a.tiles.slice(0, MAX_ANIM_PICS); b8(clamp(a.speed, 1, 255)); b8(a.bounce ? 1 : 0); b8(t.length); b8(t[0]);
+    for (const n of t) { const px = (P.tiles[n] || P.tiles[0]).px; for (let j = 0; j < 32; j++) b8((px[j * 2] << 4) | px[j * 2 + 1]); } }
+  // the top bar: rows, blank colour, the line; its items; its pictures
+  const L = barLayout(), icons = barIcons();
+  set(3, L.rows); set(4, (B.bg & 15) << 4); set(5, B.line >= 0 ? B.line & 15 : 0);
+  ptr(6);
+  for (const q of L.items) { const it = q.it, lab = it.label.toUpperCase().slice(0, 20), look = barLook(q.k, it);
+    const pics = look === 'pictures' || look === 'hearts', ic = icons.indexOf(it.icon);
+    b8(BAR_KIND_NUM[q.k]); b8(pics ? 1 : look === 'name' ? 2 : 0); b16(L.row * 160 + q.col * 2); b8((B.bg & 15) << 4 | (it.col & 15));
+    b8(lab.length); b8(ic >= 0 ? 1 + ic * 4 : 0); b8(q.k === 'health' ? P.health || 1 : MAX_ICONS); for (const ch of lab) b8(ch.charCodeAt(0)); }
+  b8(255);
+  ptr(8); b8(icons.length); for (const t of icons) glyphBytes(t).forEach(b8);
+  // the timer: each level's minutes, seconds (BCD), points a second left (BCD)
+  set(10, P.timer.on ? 1 : 0); set(11, P.timer.out || 0); ptr(12);
+  for (let k = 1; k < LV.length; k++) { const s = clamp(LV[k].time || 0, 0, 599); b8(bcd(s / 60 | 0, 1)[0]); b8(bcd(s % 60, 1)[0]); bcd(LV[k].bonus || 0, 2).forEach(b8); }
+  // high scores: on, places, the first names and scores
+  set(14, P.hi.on ? 1 : 0); set(15, P.hi.places); ptr(16);
+  for (let i = 0; i < P.hi.places; i++) { const e = P.hi.names[i] || { n: '---', s: 0 }; const n = (e.n.toUpperCase() + '   ').slice(0, 3);
+    for (const ch of n) b8(ch.charCodeAt(0)); bcd(e.s, 3).forEach(b8); }
+  // two players
+  const pl = P.players; set(18, (pl.turns ? 1 : 0) | (pl.together ? 2 : 0)); set(19, pl.shift & 15);
+  for (let i = 0; i < 4; i++) set(20 + i, sq(pl.seqs[i]));
+  set(24, pl.shared ? 1 : 0); set(25, pl.team ? 1 : 0); set(28, clamp(pl.menuRow, 0, 51));
+  // the levels' names, 12 letters each
+  ptr(26); for (let k = 1; k < LV.length; k++) { const n = (LV[k].name.toUpperCase().replace(/[^ -Z]/g, ' ') + ' '.repeat(12)).slice(0, 12); for (const ch of n) b8(ch.charCodeAt(0)); }
+  return base;
+}
+
+// ---- the Play tab's high-score tables (kept while the page is open, as NAME.HI on the SD card) ----
+const hiTables = {};
+function hiTable() { const k = (P.name || 'GAME') + ':' + P.hi.places;
+  if (!hiTables[k]) hiTables[k] = P.hi.names.slice(0, P.hi.places).map(e => ({ n: (e.n + '   ').slice(0, 3).toUpperCase(), s: e.s }));
+  return hiTables[k]; }
+function hiLetter(c, d) { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ .'; return A[(A.indexOf(c) + d + A.length) % A.length]; }
+
+// ---- the Play tab: drawing the bar, the title's menu, the high-score table on layer 1's 4 x 4 cells ----
+function cellText(g, z, t, col, row, css, bg) {
+  g.font = `bold ${4 * z * 1.1}px monospace`; g.textBaseline = 'top';
+  for (let i = 0; i < t.length; i++) { if (bg) { g.fillStyle = bg; g.fillRect((col + i) * 4 * z, row * 4 * z, 4 * z, 4 * z); }
+    g.fillStyle = css; g.fillText(t[i], (col + i) * 4 * z, row * 4 * z); }
+}
+function iconDraw(g, z, t, col, row, css) {           // a tile's shape, 2 x 2 cells, in one colour (as the font shows it)
+  const px = (P.tiles[t] || P.tiles[0]).px; g.fillStyle = css;
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (px[y * 8 + x]) g.fillRect((col * 4 + x) * z, ((row - 1) * 4 + y) * z, z, z);
+}
+function drawBar(g, z, gm) {
+  const L = barLayout(), B = P.bar; if (!L.rows) return;
+  const bgc = B.bg ? CSS[B.bg] : null;
+  if (bgc) { g.fillStyle = bgc; g.fillRect(0, 0, 320 * z, L.rows * 4 * z); }
+  if (B.line >= 0) { g.fillStyle = CSS[B.line]; g.fillRect(0, L.rows * 4 * z, 320 * z, z); }
+  const two = gm.np === 2;
+  for (const q of L.items) { const it = q.it, k = q.k, css = CSS[it.col], look = barLook(k, it);
+    if (k === 'health' && (P.health || 1) < 2) continue;
+    let c = q.col; cellText(g, z, it.label.toUpperCase(), c, L.row, css); c += it.label.length;
+    const p2 = k === 'score2' || k === 'lives2'; if (p2 && !two) continue;
+    const v = gm.value(k === 'score2' ? 'score' : k === 'lives2' ? 'lives' : k, p2 ? 1 : 0);
+    if (look === 'pictures' || look === 'hearts') {
+      const n = k === 'lives' || k === 'lives2' ? Math.max(0, v - 1) : v, max = look === 'hearts' ? P.health || 1 : MAX_ICONS;
+      for (let i = 0; i < max; i++) if (it.icon >= 0 && (i < n || look === 'hearts')) iconDraw(g, z, it.icon, c + i * 2, L.row, i < n ? css : CSS[1]);
+      continue; }
+    if (it.icon >= 0 && P.tiles[it.icon]) { iconDraw(g, z, it.icon, c, L.row, css); c += 2; }
+    let t;
+    if (k === 'score' || k === 'score2' || k === 'hiscore') t = String(v).padStart(6, '0');
+    else if (k === 'level') t = look === 'name' ? (P.levels[gm.slot] ? P.levels[gm.slot].name.toUpperCase() : '').padEnd(12).slice(0, 12) : String(gm.slot);
+    else if (k === 'coins') t = String(v % 1000).padStart(3, '0');
+    else if (k === 'timer') t = Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0');
+    else if (k === 'lives' || k === 'lives2') t = gm.cheat ? '*' : String(v);
+    else t = String(Math.min(9, v));
+    const warn = k === 'timer' && gm.tOn && v <= 10 && (v & 1);
+    cellText(g, z, t, c, L.row, warn ? CSS[3] : css);
+  }
+}
+function drawHiTable(g, z, gm) {
+  const T = hiTable(); cellText(g, z, 'HIGH SCORES', 34, 16, CSS[11]);
+  T.forEach((e, i) => { const mine = gm.state >= 7 && i === gm.hiRow;
+    let n = e.n; if (gm.state === 7 && mine && (gm.blink & 16)) n = n.slice(0, gm.hiPos) + '_' + n.slice(gm.hiPos + 1);
+    cellText(g, z, String(i + 1).padStart(2) + '. ' + n + '  ' + String(e.s).padStart(6, '0'), 33, 22 + i * 3, mine ? CSS[7] : CSS[15]); });
+}
+function drawMenu(g, z, gm) {
+  if (gm.menu.length < 2) return;
+  const N = ['1 PLAYER', '2 PLAYERS, TAKING TURNS', '2 PLAYERS TOGETHER'];
+  gm.menu.forEach((m, i) => cellText(g, z, (i === gm.menuSel ? '> ' : '  ') + N[m], 25, P.players.menuRow + i * 3, i === gm.menuSel ? CSS[7] : CSS[15]));
+}
+
+// ---- Tiles tab: the animations ----
+let curAnim = 0, aTick = 0;
+function swatch(c, on, title) { return `<button data-c="${c}" title="${title || c}" style="width:22px;height:22px;padding:0;border-radius:4px;background:${c < 0 ? 'repeating-linear-gradient(45deg,#333 0 4px,#555 4px 8px)' : CSS[c]};border:2px solid ${on ? '#fff' : '#4a4f59'}"></button>`; }
+function refreshAnims() {
+  if (curAnim >= P.anims.length) curAnim = Math.max(0, P.anims.length - 1);
+  const a = P.anims[curAnim];
+  $('aList').innerHTML = P.anims.map((x, i) => `<button data-ai="${i}" class="kbtn${i === curAnim ? ' on' : ''}" style="justify-content:flex-start;text-align:left;margin:0">
+    <canvas width="28" height="28" data-at="${x.tiles[0] !== undefined ? x.tiles[0] : -1}" style="image-rendering:pixelated;background:#000;border-radius:3px"></canvas>
+    <span><b style="color:#fff">${esc(x.name)}</b><br><span class="note">${x.tiles.length} pictures &middot; every ${x.speed}</span></span></button>`).join('')
+    || '<span class="note" style="align-self:center">None yet: pick a tile, then + New animation.</span>';
+  document.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => { curAnim = +b.dataset.ai; refreshAnims(); });
+  for (const id of ['aName', 'aDel', 'aAdd', 'aLeft', 'aRight', 'aSlow', 'aFast', 'aLoop', 'aBounce']) $(id).disabled = !a;
+  $('aName').value = a ? a.name : ''; $('aSpeed').textContent = a ? a.speed : '-'; $('aSecs').textContent = a ? (a.speed / 60).toFixed(2) : '-';
+  $('aLoop').classList.toggle('on', !!a && !a.bounce); $('aBounce').classList.toggle('on', !!a && !!a.bounce);
+  $('aFrames').innerHTML = a ? a.tiles.map((t, j) => `<div style="display:flex;flex-direction:column;align-items:center;gap:3px"><canvas data-af="${j}" width="48" height="48" title="click: take it out" style="cursor:pointer;image-rendering:pixelated;background:#000;border:2px solid #353943;border-radius:4px"></canvas><span class="note">${j + 1} &middot; tile ${t}</span></div>`).join('') : '';
+  if (a) a.tiles.forEach((t, j) => { const c = document.querySelector(`[data-af="${j}"]`); thumb(c, 8, 8, (P.tiles[t] || P.tiles[0]).px, 6);
+    c.onclick = () => { snapshot(); a.tiles.splice(j, 1); changed('anim'); }; });
+  document.querySelectorAll('[data-at]').forEach(c => { const t = +c.dataset.at; if (t >= 0 && P.tiles[t]) thumb(c, 8, 8, P.tiles[t].px, 3.5); });
+}
+function animOps() {
+  const A = () => P.anims[curAnim];
+  $('aNew').onclick = () => { if (P.anims.length >= MAX_ANIMS) return status('8 animations at most'); snapshot();
+    P.anims.push({ name: 'Animation ' + (P.anims.length + 1), tiles: animOf(curTile) < 0 ? [curTile] : [], speed: 8, bounce: false }); curAnim = P.anims.length - 1; changed('anim'); };
+  $('aDel').onclick = () => { if (!A()) return; snapshot(); P.anims.splice(curAnim, 1); changed('anim'); };
+  $('aName').onchange = () => { if (!A()) return; snapshot(); A().name = $('aName').value.slice(0, 24) || 'Animation'; changed('anim'); };
+  $('aAdd').onclick = () => { const a = A(); if (!a) return; if (a.tiles.length >= MAX_ANIM_PICS) return status('8 pictures at most');
+    const o = animOf(curTile); if (o >= 0 && o !== curAnim) return status('Tile ' + curTile + ' is already in "' + P.anims[o].name + '"');
+    snapshot(); a.tiles.push(curTile); changed('anim'); };
+  const mv = d => { const a = A(); if (!a) return; const j = a.tiles.indexOf(curTile), k = j + d; if (j < 0 || k < 0 || k >= a.tiles.length) return;
+    snapshot(); [a.tiles[j], a.tiles[k]] = [a.tiles[k], a.tiles[j]]; changed('anim'); };
+  $('aLeft').onclick = () => mv(-1); $('aRight').onclick = () => mv(1);
+  $('aSlow').onclick = () => { if (!A()) return; snapshot(); A().speed = Math.min(60, A().speed + 2); changed('anim'); };
+  $('aFast').onclick = () => { if (!A()) return; snapshot(); A().speed = Math.max(2, A().speed - 2); changed('anim'); };
+  $('aLoop').onclick = () => { if (!A()) return; snapshot(); A().bounce = false; changed('anim'); };
+  $('aBounce').onclick = () => { if (!A()) return; snapshot(); A().bounce = true; changed('anim'); };
+}
+function animPreview() {                             // 60 frames a second: a strip of level painted with it
+  const c = $('aPrev'); if (!c || !c.offsetParent) { aTick++; return; }
+  const g = c.getContext('2d'), a = P.anims[curAnim]; g.imageSmoothingEnabled = false; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  if (a && a.tiles.length) { const t = a.tiles[animFrame(a, aTick)];
+    for (let x = 0; x < 4; x++) for (let y = 0; y < 3; y++) g.drawImage(tileBitmap(t, 0), x * 32, y * 32, 32, 32); }
+  document.querySelectorAll('[data-at]').forEach((cv, i) => { const x = P.anims[i]; if (!x || !x.tiles.length) return;
+    const t = x.tiles[animFrame(x, aTick)], gg = cv.getContext('2d'); gg.imageSmoothingEnabled = false; gg.drawImage(tileBitmap(t, 0), 0, 0, cv.width, cv.height); });
+  aTick++;
+}
+
+// ---- Screen tab: the top bar ----
+let bSel = 'lives', bBoxes = [];
+function refreshScreen() {
+  const B = P.bar, it = B.items[bSel];
+  for (const [id, h] of [['bH1', 1], ['bH2', 2], ['bH0', 0]]) $(id).classList.toggle('on', B.h === h);
+  $('bBg').innerHTML = [...Array(16).keys()].map(c => swatch(c, B.bg === c, c ? 'colour ' + c : 'see-through')).join('');
+  $('bBg').querySelectorAll('button').forEach(b => b.onclick = () => { snapshot(); B.bg = +b.dataset.c; changed('bar'); });
+  $('bLine').innerHTML = swatch(-1, B.line < 0, 'none') + [...Array(15).keys()].map(c => swatch(c + 1, B.line === c + 1)).join('');
+  $('bLine').querySelectorAll('button').forEach(b => b.onclick = () => { snapshot(); B.line = +b.dataset.c; changed('bar'); });
+  $('bKinds').innerHTML = BAR_KINDS.map(([k, n, sum]) => { const x = B.items[k], why = k === 'health' && (P.health || 1) < 2 ? ' (shown with health: Settings tab)' : barShown(k) ? '' : ' (not in this game: ' + (k === 'timer' ? 'timer off' : k === 'hiscore' ? 'no table' : 'one player') + ')';
+    return `<button data-bk="${k}" class="kbtn${k === bSel ? ' on' : ''}" style="min-width:190px;justify-content:flex-start;text-align:left">
+      <span style="width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;${x.on ? 'background:var(--acc);color:#111' : 'border:1px solid #5a5f6a'}">${x.on ? '&check;' : '+'}</span>
+      <span><b style="color:#fff">${n}</b><br><span class="note">${sum}${why}</span></span></button>`; }).join('');
+  document.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { const k = b.dataset.bk;
+    if (k === bSel || !B.items[k].on) { snapshot(); B.items[k].on = !B.items[k].on; } bSel = k; changed('bar'); });
+  $('bSelName').textContent = BAR_KINDS.find(x => x[0] === bSel)[1] + (it.on ? '' : ' (not in the bar)');
+  document.querySelectorAll('[data-bplace]').forEach(b => { b.classList.toggle('on', +b.dataset.bplace === it.place);
+    b.onclick = () => { snapshot(); it.place = +b.dataset.bplace; it.order = 99; renumberBar(); changed('bar'); }; });
+  $('bLooks').innerHTML = BAR_LOOKS[bSel].map((l, i) => `<button data-blook="${i}" class="${it.look === i ? 'on' : ''}">${l}</button>`).join('');
+  document.querySelectorAll('[data-blook]').forEach(b => b.onclick = () => { snapshot(); it.look = +b.dataset.blook; changed('bar'); });
+  $('bLabel').value = it.label;
+  $('bCol').innerHTML = [...Array(15).keys()].map(c => swatch(c + 1, it.col === c + 1)).join('');
+  $('bCol').querySelectorAll('button').forEach(b => b.onclick = () => { snapshot(); it.col = +b.dataset.c; changed('bar'); });
+  $('bIcon').innerHTML = '<option value="-1">(none)</option>' + P.tiles.map((t, i) => `<option value="${i}">tile ${i}</option>`).join(''); $('bIcon').value = it.icon;
+  $('bIconRow').innerHTML = ''; P.tiles.slice(0, 48).forEach((t, i) => { const c = document.createElement('canvas'); thumb(c, 8, 8, t.px, 2.5);
+    c.style.cssText = `cursor:pointer;image-rendering:pixelated;border:2px solid ${i === it.icon ? '#fff' : 'transparent'}`; c.title = 'tile ' + i;
+    c.onclick = () => { snapshot(); it.icon = i; changed('bar'); }; $('bIconRow').appendChild(c); });
+  drawBarPreview();
+}
+function renumberBar() { for (let p = 0; p < 3; p++) BAR_KINDS.map(([k]) => k).filter(k => P.bar.items[k].place === p)
+  .sort((a, b) => P.bar.items[a].order - P.bar.items[b].order).forEach((k, i) => { P.bar.items[k].order = i; }); }
+function drawBarPreview() {
+  const c = $('bPrev'); if (!c) return; const g = c.getContext('2d'), z = 2, sl = P.levels[1] || P.levels[P.cur];
+  g.imageSmoothingEnabled = false; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  const M = sl.level, cam = camFor(M, sl.start, sl.cam);
+  for (let r = cam.y >> 3; r < Math.min(M.h, (cam.y >> 3) + 31); r++) for (let q = cam.x >> 3; q < Math.min(M.w, (cam.x >> 3) + 41); q++)
+    g.drawImage(tileBitmap(M.tiles[r * M.w + q], M.attrs[r * M.w + q]), (q * 8 - cam.x) * z, (r * 8 - cam.y) * z, 8 * z, 8 * z);
+  const fake = { np: P.players.turns || P.players.together ? 2 : 1, slot: 1, cheat: false, tOn: true, value: k => ({ score: 4250, lives: 3, keys: 2, health: Math.max(1, (P.health || 1) - 1), coins: 23, timer: 107, hiscore: hiTable()[0] ? hiTable()[0].s : 0, level: 1 }[k] || 0) };
+  drawBar(g, z, fake);
+  const L = barLayout(); bBoxes = L.items.map(q => ({ k: q.k, x: q.col * 4 * z, y: (L.row - 1) * 4 * z, w: q.w * 4 * z, h: 8 * z }));
+  const s = bBoxes.find(b => b.k === bSel); if (s) { g.strokeStyle = '#e050e0'; g.setLineDash([4, 3]); g.lineWidth = 2; g.strokeRect(s.x - 2, s.y - 2, s.w + 4, s.h + 4); g.setLineDash([]); }
+  $('bWarn').textContent = L.overlap ? 'Some items overlap or run off the screen: move one to another side, shorten a label, or take one out.' : '';
+}
+function screenOps() {
+  $('bH1').onclick = () => { snapshot(); P.bar.h = 1; changed('bar'); }; $('bH2').onclick = () => { snapshot(); P.bar.h = 2; changed('bar'); };
+  $('bH0').onclick = () => { snapshot(); P.bar.h = 0; changed('bar'); };
+  $('bOff').onclick = () => { snapshot(); P.bar.items[bSel].on = false; changed('bar'); };
+  const ord = d => { const it = P.bar.items[bSel]; snapshot(); it.order += d * 1.5; renumberBar(); changed('bar'); };
+  $('bEarly').onclick = () => ord(-1); $('bLate').onclick = () => ord(1);
+  $('bLabel').onchange = () => { snapshot(); P.bar.items[bSel].label = $('bLabel').value.toUpperCase().replace(/[^ -Z]/g, ' ').slice(0, 20); changed('bar'); };
+  $('bIcon').onchange = () => { snapshot(); P.bar.items[bSel].icon = +$('bIcon').value; changed('bar'); };
+  $('bPrev').onclick = e => { const r = $('bPrev').getBoundingClientRect(), x = (e.clientX - r.left) * $('bPrev').width / r.width, y = (e.clientY - r.top) * $('bPrev').height / r.height;
+    const b = bBoxes.find(q => x >= q.x && x < q.x + q.w && y >= q.y - 4 && y < q.y + q.h + 4); if (b) { bSel = b.k; refreshScreen(); } };
+}
+
+// ---- Settings tab: the timer, high scores, two players ----
+function refreshExtraSettings() {
+  const T = P.timer, H = P.hi, pl = P.players;
+  $('tOn').checked = T.on; $('tOut').innerHTML = TIME_OUTS.map((n, i) => `<option value="${i}">${n}</option>`).join(''); $('tOut').value = T.out || 0;
+  const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  $('tLevels').innerHTML = '<tr><td class="note">Level</td><td class="note">Time</td><td class="note">Points a second left</td></tr>' + P.levels.slice(1).map((sl, i) =>
+    `<tr><td>${esc(slotName(i + 1))}</td><td><button data-tl="${i + 1}" data-d="-10" title="10 s less">&minus;</button> <b style="display:inline-block;width:40px;text-align:center;color:#fff">${mmss(sl.time)}</b> <button data-tl="${i + 1}" data-d="10" title="10 s more">+</button></td>
+      <td><input type="number" data-tb="${i + 1}" min="0" max="9999" value="${sl.bonus}"></td></tr>`).join('');
+  document.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { snapshot(); syncSlot(); const sl = P.levels[+b.dataset.tl]; sl.time = clamp(sl.time + +b.dataset.d, 30, 590); changed('settings'); });
+  document.querySelectorAll('[data-tb]').forEach(b => b.onchange = () => { snapshot(); syncSlot(); P.levels[+b.dataset.tb].bonus = clamp(Math.round(+b.value), 0, 9999); changed('settings'); });
+  $('tLevels').style.opacity = T.on ? 1 : 0.5;
+  $('hOn').checked = H.on; $('hPlaces').value = H.places; $('hFile').textContent = (P.name || 'GAME') + '.HI';
+  $('hNames').innerHTML = H.names.slice(0, H.places).map((e, i) => `<tr><td>${i + 1}.</td><td><input type="text" data-hn="${i}" maxlength="3" style="width:50px" value="${esc(e.n)}"></td><td><input type="number" data-hs="${i}" min="0" max="999999" style="width:90px" value="${e.s}"></td></tr>`).join('');
+  document.querySelectorAll('[data-hn]').forEach(b => b.onchange = () => { snapshot(); H.names[+b.dataset.hn].n = (b.value.toUpperCase().replace(/[^A-Z .]/g, ' ') + '   ').slice(0, 3); hiReset(); changed('settings'); });
+  document.querySelectorAll('[data-hs]').forEach(b => b.onchange = () => { snapshot(); H.names[+b.dataset.hs].s = clamp(Math.round(+b.value), 0, 999999); H.names.sort((a, c) => c.s - a.s); hiReset(); changed('settings'); });
+  $('hNames').style.opacity = H.on ? 1 : 0.5;
+  $('plRow').value = pl.menuRow; $('plTurns').checked = pl.turns; $('plTog').checked = pl.together; $('pl2Shift').value = pl.shift; $('plShared').checked = pl.shared; $('plTeam').checked = pl.team;
+  const opts = '<option value="-1">(as player 1)</option>' + P.seqs.map((q, i) => `<option value="${i}">${i}: ${esc(q.name)}</option>`).join('');
+  for (let i = 0; i < 4; i++) { $('pl2Seq' + i).innerHTML = opts; $('pl2Seq' + i).value = pl.seqs[i]; }
+}
+function hiReset() { for (const k in hiTables) delete hiTables[k]; }
+function extraSettingsOps() {
+  const T = () => P.timer, H = () => P.hi, pl = () => P.players;
+  $('tOn').onchange = () => { snapshot(); T().on = $('tOn').checked; if (T().on) P.bar.items.timer.on = true; changed('settings'); };
+  $('tOut').onchange = () => { snapshot(); T().out = +$('tOut').value; changed('settings'); };
+  $('hOn').onchange = () => { snapshot(); H().on = $('hOn').checked; changed('settings'); };
+  $('hPlaces').onchange = () => { snapshot(); H().places = +$('hPlaces').value; hiReset(); changed('settings'); };
+  const chk = (id, k) => $(id).onchange = () => { snapshot(); pl()[k] = $(id).checked; changed('settings'); };
+  chk('plTurns', 'turns'); chk('plTog', 'together'); chk('plShared', 'shared'); chk('plTeam', 'team');
+  $('plRow').onchange = () => { snapshot(); pl().menuRow = clamp(Math.round(+$('plRow').value), 0, 51); changed('settings'); };
+  $('pl2Shift').onchange = () => { snapshot(); pl().shift = clamp(Math.round(+$('pl2Shift').value), 0, 15); changed('settings'); };
+  for (let i = 0; i < 4; i++) $('pl2Seq' + i).onchange = () => { snapshot(); pl().seqs[i] = +$('pl2Seq' + i).value; changed('settings'); };
+}
+
 function refresh(what) {
   if (what === 'all') { bitmapCache.clear(); levelCanvas(); }
   if (what === 'all' || what === 'tile') { bitmapCache.clear(); refreshTiles(); refreshLevelTiles(); if (what === 'tile') { levelCanvas(); drawLevel(); } }
@@ -2879,6 +3420,9 @@ function refresh(what) {
   if (what === 'settings') refreshSettings();
   if (what === 'all' || what === 'sounds') refreshSounds();
   if (what === 'all' || what === 'music') refreshMusic();
+  if (what === 'all' || what === 'anim' || what === 'tile') { refreshAnims(); if (what === 'anim') refreshTiles(); }
+  if (what === 'all' || what === 'bar' || what === 'tile' || what === 'settings' || what === 'level') refreshScreen();
+  if (what === 'all' || what === 'settings' || what === 'level') refreshExtraSettings();
 }
 // Bring a project from an older version up to date.
 function migrate(p) {
@@ -2916,6 +3460,7 @@ function migrate(p) {
   if (!p.music) p.music = { level: -1, win: -1, over: -1 };
   if (!p.events) p.events = {};
   for (const e of EVENTS) if (p.events[e] === undefined) p.events[e] = -1;
+  migrate211(p);
   p.editorVersion = VERSION;
   return p;
 }
@@ -2961,7 +3506,7 @@ function fit() {
 function main() {
   buildTools($('tools-tiles')); buildTools($('tools-sprites')); syncTools();
   drawTileEd = pixelEditor($('ted'), 'tile'); drawImgEd = pixelEditor($('ied'), 'img');
-  tileOps(); imageOps(); seqOps(); levelMouse(); settingsOps(); soundOps(); musicOps(); importOps(); objOps();
+  tileOps(); imageOps(); seqOps(); levelMouse(); settingsOps(); soundOps(); musicOps(); importOps(); objOps(); animOps(); screenOps(); extraSettingsOps();
   $('ver').textContent = VERSION;
   $('onion').onchange = () => drawImgEd();
   let saved = null; try { saved = JSON.parse(localStorage.getItem('sparx-bitmap-editor')); } catch (e) {}
@@ -3031,7 +3576,7 @@ function main() {
   window.addEventListener('keyup', e => { keys[e.code] = false; held.delete(sparxCode(e.key)); });
   let last = performance.now(), acc = 0;
   const loop = t => { acc += Math.min(100, t - last); last = t;
-    while (acc >= 1000 / 60) { acc -= 1000 / 60; previewSeq(); if (playing) playFrame(); }
+    while (acc >= 1000 / 60) { acc -= 1000 / 60; previewSeq(); animPreview(); if (playing) playFrame(); }
     if (mplay) drawMusic();
     requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
